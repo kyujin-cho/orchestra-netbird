@@ -3,10 +3,13 @@ package embed
 import (
 	"context"
 	"net"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
 
@@ -29,6 +32,8 @@ import (
 	"github.com/netbirdio/netbird/management/server/telemetry"
 	"github.com/netbirdio/netbird/management/server/types"
 	mgmtProto "github.com/netbirdio/netbird/shared/management/proto"
+	sigProto "github.com/netbirdio/netbird/shared/signal/proto"
+	sig "github.com/netbirdio/netbird/signal/server"
 	"github.com/netbirdio/netbird/util"
 )
 
@@ -66,6 +71,62 @@ func TestClientStartTimeoutRollback(t *testing.T) {
 	case <-time.After(60 * time.Second):
 		t.Fatal("client.Start did not return after its context expired: Engine.Stop deadlocked against Engine.Start waiting for the signal stream")
 	}
+}
+
+// TestClientStartNetstack starts an embed client in netstack mode against
+// in-process management and signal servers and checks that Start returns
+// with the engine up on the userspace network stack.
+func TestClientStartNetstack(t *testing.T) {
+	signalAddr := startSignal(t)
+	mgmAddr := startManagement(t, signalAddr)
+
+	wgPort := 0
+	client, err := New(Options{
+		DeviceName:    "embed-netstack-test",
+		SetupKey:      testSetupKey,
+		ManagementURL: "http://" + mgmAddr,
+		WireguardPort: &wgPort,
+	})
+	require.NoError(t, err, "embed client creation must succeed")
+
+	startCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	require.NoError(t, client.Start(startCtx), "engine must come up in netstack mode")
+	t.Cleanup(func() {
+		stopCtx, stopCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer stopCancel()
+		require.NoError(t, client.Stop(stopCtx))
+	})
+
+	nsNet, addr, err := client.getNet()
+	require.NoError(t, err)
+	require.NotNil(t, nsNet, "engine must run on the netstack device")
+	require.True(t, addr.IsValid(), "engine must have an overlay address")
+
+	conn, err := client.ListenUDP(":0")
+	require.NoError(t, err, "listening on the overlay address must work")
+	require.NoError(t, conn.Close())
+}
+
+// startSignal starts an in-process signal server.
+func startSignal(t *testing.T) string {
+	t.Helper()
+
+	lis, err := net.Listen("tcp", "localhost:0")
+	require.NoError(t, err)
+
+	s := grpc.NewServer()
+	srv, err := sig.NewServer(context.Background(), otel.Meter(""))
+	require.NoError(t, err)
+	sigProto.RegisterSignalExchangeServer(s, srv)
+	go func() {
+		if err := s.Serve(lis); err != nil {
+			t.Error(err)
+		}
+	}()
+	t.Cleanup(s.Stop)
+
+	return lis.Addr().String()
 }
 
 // startBlackholeSignal starts a gRPC server without the SignalExchange service
@@ -112,7 +173,7 @@ func startManagement(t *testing.T, signalAddr string) string {
 
 	s := grpc.NewServer()
 
-	testStore, cleanUp, err := store.NewTestStoreFromSQL(context.Background(), "../testdata/store.sql", cfg.Datadir)
+	testStore, cleanUp, err := store.NewTestStoreFromSQL(context.Background(), testStoreSQLPath(t), cfg.Datadir)
 	require.NoError(t, err)
 	t.Cleanup(cleanUp)
 
@@ -166,4 +227,14 @@ func startManagement(t *testing.T, signalAddr string) string {
 	t.Cleanup(s.Stop)
 
 	return lis.Addr().String()
+}
+
+// testStoreSQLPath locates client/testdata/store.sql from this source file
+// rather than the working directory, so the test binary also runs where the
+// working directory is not the package directory (e.g. an iOS simulator).
+func testStoreSQLPath(t *testing.T) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	require.True(t, ok, "locate test source file")
+	return filepath.Join(filepath.Dir(file), "..", "testdata", "store.sql")
 }
