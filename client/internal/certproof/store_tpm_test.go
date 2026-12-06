@@ -1,3 +1,5 @@
+//go:build !nb_omit_tpm
+
 package certproof
 
 import (
