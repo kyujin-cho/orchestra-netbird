@@ -2325,6 +2325,23 @@ func (e *Engine) newDnsServer() (dns.Server, error) {
 		return dnsServer, nil
 
 	case "ios":
+		// client/embed runs in netstack mode without an IosDnsManager: serve DNS
+		// from memory with a noop host manager, as on desktop netstack builds.
+		// Without a DnsManager there is no host to apply settings to, so keep
+		// the system DNS integration off in that case as well.
+		if nbnetstack.IsEnabled() || e.mobileDep.DnsManager == nil {
+			dnsServer, err := dns.NewDefaultServer(e.ctx, dns.DefaultServerConfig{
+				WgInterface:    e.wgInterface,
+				CustomAddress:  e.config.CustomDNSAddress,
+				StatusRecorder: e.statusRecorder,
+				StateManager:   e.stateManager,
+				DisableSys:     e.config.DisableDNS || e.mobileDep.DnsManager == nil,
+			})
+			if err != nil {
+				return nil, err
+			}
+			return dnsServer, nil
+		}
 		dnsServer := dns.NewDefaultServerIos(e.ctx, e.wgInterface, e.mobileDep.DnsManager, e.statusRecorder, e.config.DisableDNS)
 		return dnsServer, nil
 
