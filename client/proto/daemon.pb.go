@@ -3187,7 +3187,7 @@ func (*GetLogLevelRequest) Descriptor() ([]byte, []int) {
 
 type GetLogLevelResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Level         LogLevel               `protobuf:"varint,1,opt,name=level,proto3,enum=daemon.LogLevel" json:"level,omitempty"`
+	Level         LogLevel               `protobuf:"varint,1,opt,name=level,proto3,enum=netbird.daemon.LogLevel" json:"level,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3231,7 +3231,7 @@ func (x *GetLogLevelResponse) GetLevel() LogLevel {
 
 type SetLogLevelRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Level         LogLevel               `protobuf:"varint,1,opt,name=level,proto3,enum=daemon.LogLevel" json:"level,omitempty"`
+	Level         LogLevel               `protobuf:"varint,1,opt,name=level,proto3,enum=netbird.daemon.LogLevel" json:"level,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4143,8 +4143,8 @@ func (*SubscribeRequest) Descriptor() ([]byte, []int) {
 type SystemEvent struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Severity      SystemEvent_Severity   `protobuf:"varint,2,opt,name=severity,proto3,enum=daemon.SystemEvent_Severity" json:"severity,omitempty"`
-	Category      SystemEvent_Category   `protobuf:"varint,3,opt,name=category,proto3,enum=daemon.SystemEvent_Category" json:"category,omitempty"`
+	Severity      SystemEvent_Severity   `protobuf:"varint,2,opt,name=severity,proto3,enum=netbird.daemon.SystemEvent_Severity" json:"severity,omitempty"`
+	Category      SystemEvent_Category   `protobuf:"varint,3,opt,name=category,proto3,enum=netbird.daemon.SystemEvent_Category" json:"category,omitempty"`
 	Message       string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
 	UserMessage   string                 `protobuf:"bytes,5,opt,name=userMessage,proto3" json:"userMessage,omitempty"`
 	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
@@ -6841,7 +6841,7 @@ func (x *InstallerResultResponse) GetErrorMsg() string {
 type ExposeServiceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Port          uint32                 `protobuf:"varint,1,opt,name=port,proto3" json:"port,omitempty"`
-	Protocol      ExposeProtocol         `protobuf:"varint,2,opt,name=protocol,proto3,enum=daemon.ExposeProtocol" json:"protocol,omitempty"`
+	Protocol      ExposeProtocol         `protobuf:"varint,2,opt,name=protocol,proto3,enum=netbird.daemon.ExposeProtocol" json:"protocol,omitempty"`
 	Pin           string                 `protobuf:"bytes,3,opt,name=pin,proto3" json:"pin,omitempty"`
 	Password      string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
 	UserGroups    []string               `protobuf:"bytes,5,rep,name=user_groups,json=userGroups,proto3" json:"user_groups,omitempty"`
@@ -7528,7 +7528,7 @@ var File_daemon_proto protoreflect.FileDescriptor
 
 const file_daemon_proto_rawDesc = "" +
 	"\n" +
-	"\fdaemon.proto\x12\x06daemon\x1a google/protobuf/descriptor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/duration.proto\"\x0e\n" +
+	"\fdaemon.proto\x12\x0enetbird.daemon\x1a google/protobuf/descriptor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/duration.proto\"\x0e\n" +
 	"\fEmptyRequest\"\xed\x15\n" +
 	"\fLoginRequest\x12\x1a\n" +
 	"\bsetupKey\x18\x01 \x01(\tR\bsetupKey\x12&\n" +
@@ -7635,11 +7635,11 @@ const file_daemon_proto_rawDesc = "" +
 	"\x11getFullPeerStatus\x18\x01 \x01(\bR\x11getFullPeerStatus\x12(\n" +
 	"\x0fshouldRunProbes\x18\x02 \x01(\bR\x0fshouldRunProbes\x12'\n" +
 	"\fwaitForReady\x18\x03 \x01(\bH\x00R\fwaitForReady\x88\x01\x01B\x0f\n" +
-	"\r_waitForReady\"\xca\x01\n" +
+	"\r_waitForReady\"\xd2\x01\n" +
 	"\x0eStatusResponse\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\x122\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12:\n" +
 	"\n" +
-	"fullStatus\x18\x02 \x01(\v2\x12.daemon.FullStatusR\n" +
+	"fullStatus\x18\x02 \x01(\v2\x1a.netbird.daemon.FullStatusR\n" +
 	"fullStatus\x12$\n" +
 	"\rdaemonVersion\x18\x03 \x01(\tR\rdaemonVersion\x12F\n" +
 	"\x10sessionExpiresAt\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x10sessionExpiresAt\"\r\n" +
@@ -7744,38 +7744,38 @@ const file_daemon_proto_rawDesc = "" +
 	"\rremoteAddress\x18\x02 \x01(\tR\rremoteAddress\x12\x18\n" +
 	"\acommand\x18\x03 \x01(\tR\acommand\x12 \n" +
 	"\vjwtUsername\x18\x04 \x01(\tR\vjwtUsername\x12\"\n" +
-	"\fportForwards\x18\x05 \x03(\tR\fportForwards\"^\n" +
+	"\fportForwards\x18\x05 \x03(\tR\fportForwards\"f\n" +
 	"\x0eSSHServerState\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x122\n" +
-	"\bsessions\x18\x02 \x03(\v2\x16.daemon.SSHSessionInfoR\bsessions\"\x9c\x01\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12:\n" +
+	"\bsessions\x18\x02 \x03(\v2\x1e.netbird.daemon.SSHSessionInfoR\bsessions\"\x9c\x01\n" +
 	"\x0eVNCSessionInfo\x12$\n" +
 	"\rremoteAddress\x18\x01 \x01(\tR\rremoteAddress\x12\x12\n" +
 	"\x04mode\x18\x02 \x01(\tR\x04mode\x12\x1a\n" +
 	"\busername\x18\x03 \x01(\tR\busername\x12\x16\n" +
 	"\x06userID\x18\x04 \x01(\tR\x06userID\x12\x1c\n" +
-	"\tinitiator\x18\x05 \x01(\tR\tinitiator\"^\n" +
+	"\tinitiator\x18\x05 \x01(\tR\tinitiator\"f\n" +
 	"\x0eVNCServerState\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x122\n" +
-	"\bsessions\x18\x02 \x03(\v2\x16.daemon.VNCSessionInfoR\bsessions\"\x9f\x05\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12:\n" +
+	"\bsessions\x18\x02 \x03(\v2\x1e.netbird.daemon.VNCSessionInfoR\bsessions\"\xe7\x05\n" +
 	"\n" +
-	"FullStatus\x12A\n" +
-	"\x0fmanagementState\x18\x01 \x01(\v2\x17.daemon.ManagementStateR\x0fmanagementState\x125\n" +
-	"\vsignalState\x18\x02 \x01(\v2\x13.daemon.SignalStateR\vsignalState\x12>\n" +
-	"\x0elocalPeerState\x18\x03 \x01(\v2\x16.daemon.LocalPeerStateR\x0elocalPeerState\x12'\n" +
-	"\x05peers\x18\x04 \x03(\v2\x11.daemon.PeerStateR\x05peers\x12*\n" +
-	"\x06relays\x18\x05 \x03(\v2\x12.daemon.RelayStateR\x06relays\x125\n" +
-	"\vdns_servers\x18\x06 \x03(\v2\x14.daemon.NSGroupStateR\n" +
+	"FullStatus\x12I\n" +
+	"\x0fmanagementState\x18\x01 \x01(\v2\x1f.netbird.daemon.ManagementStateR\x0fmanagementState\x12=\n" +
+	"\vsignalState\x18\x02 \x01(\v2\x1b.netbird.daemon.SignalStateR\vsignalState\x12F\n" +
+	"\x0elocalPeerState\x18\x03 \x01(\v2\x1e.netbird.daemon.LocalPeerStateR\x0elocalPeerState\x12/\n" +
+	"\x05peers\x18\x04 \x03(\v2\x19.netbird.daemon.PeerStateR\x05peers\x122\n" +
+	"\x06relays\x18\x05 \x03(\v2\x1a.netbird.daemon.RelayStateR\x06relays\x12=\n" +
+	"\vdns_servers\x18\x06 \x03(\v2\x1c.netbird.daemon.NSGroupStateR\n" +
 	"dnsServers\x12<\n" +
-	"\x17NumberOfForwardingRules\x18\b \x01(\x05B\x02\x18\x01R\x17NumberOfForwardingRules\x12+\n" +
-	"\x06events\x18\a \x03(\v2\x13.daemon.SystemEventR\x06events\x124\n" +
-	"\x15lazyConnectionEnabled\x18\t \x01(\bR\x15lazyConnectionEnabled\x12>\n" +
+	"\x17NumberOfForwardingRules\x18\b \x01(\x05B\x02\x18\x01R\x17NumberOfForwardingRules\x123\n" +
+	"\x06events\x18\a \x03(\v2\x1b.netbird.daemon.SystemEventR\x06events\x124\n" +
+	"\x15lazyConnectionEnabled\x18\t \x01(\bR\x15lazyConnectionEnabled\x12F\n" +
 	"\x0esshServerState\x18\n" +
-	" \x01(\v2\x16.daemon.SSHServerStateR\x0esshServerState\x12*\n" +
-	"\x10networksRevision\x18\v \x01(\x04R\x10networksRevision\x12>\n" +
-	"\x0evncServerState\x18\f \x01(\v2\x16.daemon.VNCServerStateR\x0evncServerState\"\x15\n" +
-	"\x13ListNetworksRequest\"?\n" +
-	"\x14ListNetworksResponse\x12'\n" +
-	"\x06routes\x18\x01 \x03(\v2\x0f.daemon.NetworkR\x06routes\"a\n" +
+	" \x01(\v2\x1e.netbird.daemon.SSHServerStateR\x0esshServerState\x12*\n" +
+	"\x10networksRevision\x18\v \x01(\x04R\x10networksRevision\x12F\n" +
+	"\x0evncServerState\x18\f \x01(\v2\x1e.netbird.daemon.VNCServerStateR\x0evncServerState\"\x15\n" +
+	"\x13ListNetworksRequest\"G\n" +
+	"\x14ListNetworksResponse\x12/\n" +
+	"\x06routes\x18\x01 \x03(\v2\x17.netbird.daemon.NetworkR\x06routes\"a\n" +
 	"\x15SelectNetworksRequest\x12\x1e\n" +
 	"\n" +
 	"networkIDs\x18\x01 \x03(\tR\n" +
@@ -7784,31 +7784,31 @@ const file_daemon_proto_rawDesc = "" +
 	"\x03all\x18\x03 \x01(\bR\x03all\"\x18\n" +
 	"\x16SelectNetworksResponse\"\x1a\n" +
 	"\x06IPList\x12\x10\n" +
-	"\x03ips\x18\x01 \x03(\tR\x03ips\"\xf9\x01\n" +
+	"\x03ips\x18\x01 \x03(\tR\x03ips\"\x89\x02\n" +
 	"\aNetwork\x12\x0e\n" +
 	"\x02ID\x18\x01 \x01(\tR\x02ID\x12\x14\n" +
 	"\x05range\x18\x02 \x01(\tR\x05range\x12\x1a\n" +
 	"\bselected\x18\x03 \x01(\bR\bselected\x12\x18\n" +
-	"\adomains\x18\x04 \x03(\tR\adomains\x12B\n" +
-	"\vresolvedIPs\x18\x05 \x03(\v2 .daemon.Network.ResolvedIPsEntryR\vresolvedIPs\x1aN\n" +
+	"\adomains\x18\x04 \x03(\tR\adomains\x12J\n" +
+	"\vresolvedIPs\x18\x05 \x03(\v2(.netbird.daemon.Network.ResolvedIPsEntryR\vresolvedIPs\x1aV\n" +
 	"\x10ResolvedIPsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12$\n" +
-	"\x05value\x18\x02 \x01(\v2\x0e.daemon.IPListR\x05value:\x028\x01\"\x96\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
+	"\x05value\x18\x02 \x01(\v2\x16.netbird.daemon.IPListR\x05value:\x028\x01\"\x9e\x01\n" +
 	"\bPortInfo\x12\x14\n" +
-	"\x04port\x18\x01 \x01(\rH\x00R\x04port\x12.\n" +
-	"\x05range\x18\x02 \x01(\v2\x16.daemon.PortInfo.RangeH\x00R\x05range\x1a/\n" +
+	"\x04port\x18\x01 \x01(\rH\x00R\x04port\x126\n" +
+	"\x05range\x18\x02 \x01(\v2\x1e.netbird.daemon.PortInfo.RangeH\x00R\x05range\x1a/\n" +
 	"\x05Range\x12\x14\n" +
 	"\x05start\x18\x01 \x01(\rR\x05start\x12\x10\n" +
 	"\x03end\x18\x02 \x01(\rR\x03end:\x02\x18\x01B\x0f\n" +
-	"\rportSelection\"\x84\x02\n" +
+	"\rportSelection\"\x94\x02\n" +
 	"\x0eForwardingRule\x12\x1a\n" +
-	"\bprotocol\x18\x01 \x01(\tR\bprotocol\x12:\n" +
-	"\x0fdestinationPort\x18\x02 \x01(\v2\x10.daemon.PortInfoR\x0fdestinationPort\x12,\n" +
+	"\bprotocol\x18\x01 \x01(\tR\bprotocol\x12B\n" +
+	"\x0fdestinationPort\x18\x02 \x01(\v2\x18.netbird.daemon.PortInfoR\x0fdestinationPort\x12,\n" +
 	"\x11translatedAddress\x18\x03 \x01(\tR\x11translatedAddress\x12.\n" +
-	"\x12translatedHostname\x18\x04 \x01(\tR\x12translatedHostname\x128\n" +
-	"\x0etranslatedPort\x18\x05 \x01(\v2\x10.daemon.PortInfoR\x0etranslatedPort:\x02\x18\x01\"K\n" +
-	"\x17ForwardingRulesResponse\x12,\n" +
-	"\x05rules\x18\x01 \x03(\v2\x16.daemon.ForwardingRuleR\x05rules:\x02\x18\x01\"\x84\x02\n" +
+	"\x12translatedHostname\x18\x04 \x01(\tR\x12translatedHostname\x12@\n" +
+	"\x0etranslatedPort\x18\x05 \x01(\v2\x18.netbird.daemon.PortInfoR\x0etranslatedPort:\x02\x18\x01\"S\n" +
+	"\x17ForwardingRulesResponse\x124\n" +
+	"\x05rules\x18\x01 \x03(\v2\x1e.netbird.daemon.ForwardingRuleR\x05rules:\x02\x18\x01\"\x84\x02\n" +
 	"\x12DebugBundleRequest\x12\x1c\n" +
 	"\tanonymize\x18\x01 \x01(\bR\tanonymize\x12\x1e\n" +
 	"\n" +
@@ -7825,20 +7825,20 @@ const file_daemon_proto_rawDesc = "" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12 \n" +
 	"\vuploadedKey\x18\x02 \x01(\tR\vuploadedKey\x120\n" +
 	"\x13uploadFailureReason\x18\x03 \x01(\tR\x13uploadFailureReason\"\x14\n" +
-	"\x12GetLogLevelRequest\"=\n" +
-	"\x13GetLogLevelResponse\x12&\n" +
-	"\x05level\x18\x01 \x01(\x0e2\x10.daemon.LogLevelR\x05level\"<\n" +
-	"\x12SetLogLevelRequest\x12&\n" +
-	"\x05level\x18\x01 \x01(\x0e2\x10.daemon.LogLevelR\x05level\"\x15\n" +
+	"\x12GetLogLevelRequest\"E\n" +
+	"\x13GetLogLevelResponse\x12.\n" +
+	"\x05level\x18\x01 \x01(\x0e2\x18.netbird.daemon.LogLevelR\x05level\"D\n" +
+	"\x12SetLogLevelRequest\x12.\n" +
+	"\x05level\x18\x01 \x01(\x0e2\x18.netbird.daemon.LogLevelR\x05level\"\x15\n" +
 	"\x13SetLogLevelResponse\"*\n" +
 	"\x14RegisterUILogRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\"\x17\n" +
 	"\x15RegisterUILogResponse\"\x1b\n" +
 	"\x05State\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x13\n" +
-	"\x11ListStatesRequest\";\n" +
-	"\x12ListStatesResponse\x12%\n" +
-	"\x06states\x18\x01 \x03(\v2\r.daemon.StateR\x06states\"D\n" +
+	"\x11ListStatesRequest\"C\n" +
+	"\x12ListStatesResponse\x12-\n" +
+	"\x06states\x18\x01 \x03(\v2\x15.netbird.daemon.StateR\x06states\"D\n" +
 	"\x11CleanStateRequest\x12\x1d\n" +
 	"\n" +
 	"state_name\x18\x01 \x01(\tR\tstateName\x12\x10\n" +
@@ -7860,7 +7860,7 @@ const file_daemon_proto_rawDesc = "" +
 	"\x03fin\x18\x03 \x01(\bR\x03fin\x12\x10\n" +
 	"\x03rst\x18\x04 \x01(\bR\x03rst\x12\x10\n" +
 	"\x03psh\x18\x05 \x01(\bR\x03psh\x12\x10\n" +
-	"\x03urg\x18\x06 \x01(\bR\x03urg\"\x80\x03\n" +
+	"\x03urg\x18\x06 \x01(\bR\x03urg\"\x88\x03\n" +
 	"\x12TracePacketRequest\x12\x1b\n" +
 	"\tsource_ip\x18\x01 \x01(\tR\bsourceIp\x12%\n" +
 	"\x0edestination_ip\x18\x02 \x01(\tR\rdestinationIp\x12\x1a\n" +
@@ -7868,8 +7868,8 @@ const file_daemon_proto_rawDesc = "" +
 	"\vsource_port\x18\x04 \x01(\rR\n" +
 	"sourcePort\x12)\n" +
 	"\x10destination_port\x18\x05 \x01(\rR\x0fdestinationPort\x12\x1c\n" +
-	"\tdirection\x18\x06 \x01(\tR\tdirection\x122\n" +
-	"\ttcp_flags\x18\a \x01(\v2\x10.daemon.TCPFlagsH\x00R\btcpFlags\x88\x01\x01\x12 \n" +
+	"\tdirection\x18\x06 \x01(\tR\tdirection\x12:\n" +
+	"\ttcp_flags\x18\a \x01(\v2\x18.netbird.daemon.TCPFlagsH\x00R\btcpFlags\x88\x01\x01\x12 \n" +
 	"\ticmp_type\x18\b \x01(\rH\x01R\bicmpType\x88\x01\x01\x12 \n" +
 	"\ticmp_code\x18\t \x01(\rH\x02R\bicmpCode\x88\x01\x01B\f\n" +
 	"\n" +
@@ -7884,19 +7884,19 @@ const file_daemon_proto_rawDesc = "" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x18\n" +
 	"\aallowed\x18\x03 \x01(\bR\aallowed\x122\n" +
 	"\x12forwarding_details\x18\x04 \x01(\tH\x00R\x11forwardingDetails\x88\x01\x01B\x15\n" +
-	"\x13_forwarding_details\"n\n" +
-	"\x13TracePacketResponse\x12*\n" +
-	"\x06stages\x18\x01 \x03(\v2\x12.daemon.TraceStageR\x06stages\x12+\n" +
+	"\x13_forwarding_details\"v\n" +
+	"\x13TracePacketResponse\x122\n" +
+	"\x06stages\x18\x01 \x03(\v2\x1a.netbird.daemon.TraceStageR\x06stages\x12+\n" +
 	"\x11final_disposition\x18\x02 \x01(\bR\x10finalDisposition\"\x12\n" +
-	"\x10SubscribeRequest\"\xa1\x04\n" +
+	"\x10SubscribeRequest\"\xb9\x04\n" +
 	"\vSystemEvent\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x128\n" +
-	"\bseverity\x18\x02 \x01(\x0e2\x1c.daemon.SystemEvent.SeverityR\bseverity\x128\n" +
-	"\bcategory\x18\x03 \x01(\x0e2\x1c.daemon.SystemEvent.CategoryR\bcategory\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12@\n" +
+	"\bseverity\x18\x02 \x01(\x0e2$.netbird.daemon.SystemEvent.SeverityR\bseverity\x12@\n" +
+	"\bcategory\x18\x03 \x01(\x0e2$.netbird.daemon.SystemEvent.CategoryR\bcategory\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12 \n" +
 	"\vuserMessage\x18\x05 \x01(\tR\vuserMessage\x128\n" +
-	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12=\n" +
-	"\bmetadata\x18\a \x03(\v2!.daemon.SystemEvent.MetadataEntryR\bmetadata\x1a;\n" +
+	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12E\n" +
+	"\bmetadata\x18\a \x03(\v2).netbird.daemon.SystemEvent.MetadataEntryR\bmetadata\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\":\n" +
@@ -7913,9 +7913,9 @@ const file_daemon_proto_rawDesc = "" +
 	"\n" +
 	"\x06SYSTEM\x10\x04\x12\f\n" +
 	"\bAPPROVAL\x10\x05\"\x12\n" +
-	"\x10GetEventsRequest\"@\n" +
-	"\x11GetEventsResponse\x12+\n" +
-	"\x06events\x18\x01 \x03(\v2\x13.daemon.SystemEventR\x06events\"{\n" +
+	"\x10GetEventsRequest\"H\n" +
+	"\x11GetEventsResponse\x123\n" +
+	"\x06events\x18\x01 \x03(\v2\x1b.netbird.daemon.SystemEventR\x06events\"{\n" +
 	"\x14SwitchProfileRequest\x12%\n" +
 	"\vprofileName\x18\x01 \x01(\tH\x00R\vprofileName\x88\x01\x01\x12\x1f\n" +
 	"\busername\x18\x02 \x01(\tH\x01R\busername\x88\x01\x01B\x0e\n" +
@@ -8022,9 +8022,9 @@ const file_daemon_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\"1\n" +
 	"\x13ListProfilesRequest\x12\x1a\n" +
-	"\busername\x18\x01 \x01(\tR\busername\"C\n" +
-	"\x14ListProfilesResponse\x12+\n" +
-	"\bprofiles\x18\x01 \x03(\v2\x0f.daemon.ProfileR\bprofiles\"b\n" +
+	"\busername\x18\x01 \x01(\tR\busername\"K\n" +
+	"\x14ListProfilesResponse\x123\n" +
+	"\bprofiles\x18\x01 \x03(\v2\x17.netbird.daemon.ProfileR\bprofiles\"b\n" +
 	"\aProfile\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\tis_active\x18\x02 \x01(\bR\bisActive\x12\x0e\n" +
@@ -8116,10 +8116,10 @@ const file_daemon_proto_rawDesc = "" +
 	"\x16InstallerResultRequest\"O\n" +
 	"\x17InstallerResultResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x1a\n" +
-	"\berrorMsg\x18\x02 \x01(\tR\berrorMsg\"\x87\x02\n" +
+	"\berrorMsg\x18\x02 \x01(\tR\berrorMsg\"\x8f\x02\n" +
 	"\x14ExposeServiceRequest\x12\x12\n" +
-	"\x04port\x18\x01 \x01(\rR\x04port\x122\n" +
-	"\bprotocol\x18\x02 \x01(\x0e2\x16.daemon.ExposeProtocolR\bprotocol\x12\x10\n" +
+	"\x04port\x18\x01 \x01(\rR\x04port\x12:\n" +
+	"\bprotocol\x18\x02 \x01(\x0e2\x1e.netbird.daemon.ExposeProtocolR\bprotocol\x12\x10\n" +
 	"\x03pin\x18\x03 \x01(\tR\x03pin\x12\x1a\n" +
 	"\bpassword\x18\x04 \x01(\tR\bpassword\x12\x1f\n" +
 	"\vuser_groups\x18\x05 \x03(\tR\n" +
@@ -8128,9 +8128,9 @@ const file_daemon_proto_rawDesc = "" +
 	"\vname_prefix\x18\a \x01(\tR\n" +
 	"namePrefix\x12\x1f\n" +
 	"\vlisten_port\x18\b \x01(\rR\n" +
-	"listenPort\"Q\n" +
-	"\x12ExposeServiceEvent\x122\n" +
-	"\x05ready\x18\x01 \x01(\v2\x1a.daemon.ExposeServiceReadyH\x00R\x05readyB\a\n" +
+	"listenPort\"Y\n" +
+	"\x12ExposeServiceEvent\x12:\n" +
+	"\x05ready\x18\x01 \x01(\v2\".netbird.daemon.ExposeServiceReadyH\x00R\x05readyB\a\n" +
 	"\x05event\"\x9e\x01\n" +
 	"\x12ExposeServiceReady\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12\x1f\n" +
@@ -8178,59 +8178,59 @@ const file_daemon_proto_rawDesc = "" +
 	"\n" +
 	"EXPOSE_UDP\x10\x03\x12\x0e\n" +
 	"\n" +
-	"EXPOSE_TLS\x10\x042\xc9\x1d\n" +
-	"\rDaemonService\x126\n" +
-	"\x05Login\x12\x14.daemon.LoginRequest\x1a\x15.daemon.LoginResponse\"\x00\x12K\n" +
-	"\fWaitSSOLogin\x12\x1b.daemon.WaitSSOLoginRequest\x1a\x1c.daemon.WaitSSOLoginResponse\"\x00\x12-\n" +
-	"\x02Up\x12\x11.daemon.UpRequest\x1a\x12.daemon.UpResponse\"\x00\x129\n" +
-	"\x06Status\x12\x15.daemon.StatusRequest\x1a\x16.daemon.StatusResponse\"\x00\x12D\n" +
-	"\x0fSubscribeStatus\x12\x15.daemon.StatusRequest\x1a\x16.daemon.StatusResponse\"\x000\x01\x123\n" +
-	"\x04Down\x12\x13.daemon.DownRequest\x1a\x14.daemon.DownResponse\"\x00\x12B\n" +
-	"\tGetConfig\x12\x18.daemon.GetConfigRequest\x1a\x19.daemon.GetConfigResponse\"\x00\x12K\n" +
-	"\fListNetworks\x12\x1b.daemon.ListNetworksRequest\x1a\x1c.daemon.ListNetworksResponse\"\x00\x12Q\n" +
-	"\x0eSelectNetworks\x12\x1d.daemon.SelectNetworksRequest\x1a\x1e.daemon.SelectNetworksResponse\"\x00\x12S\n" +
-	"\x10DeselectNetworks\x12\x1d.daemon.SelectNetworksRequest\x1a\x1e.daemon.SelectNetworksResponse\"\x00\x12M\n" +
-	"\x0fForwardingRules\x12\x14.daemon.EmptyRequest\x1a\x1f.daemon.ForwardingRulesResponse\"\x03\x88\x02\x01\x12H\n" +
-	"\vDebugBundle\x12\x1a.daemon.DebugBundleRequest\x1a\x1b.daemon.DebugBundleResponse\"\x00\x12H\n" +
-	"\vGetLogLevel\x12\x1a.daemon.GetLogLevelRequest\x1a\x1b.daemon.GetLogLevelResponse\"\x00\x12H\n" +
-	"\vSetLogLevel\x12\x1a.daemon.SetLogLevelRequest\x1a\x1b.daemon.SetLogLevelResponse\"\x00\x12E\n" +
+	"EXPOSE_TLS\x10\x042\xca#\n" +
+	"\rDaemonService\x12F\n" +
+	"\x05Login\x12\x1c.netbird.daemon.LoginRequest\x1a\x1d.netbird.daemon.LoginResponse\"\x00\x12[\n" +
+	"\fWaitSSOLogin\x12#.netbird.daemon.WaitSSOLoginRequest\x1a$.netbird.daemon.WaitSSOLoginResponse\"\x00\x12=\n" +
+	"\x02Up\x12\x19.netbird.daemon.UpRequest\x1a\x1a.netbird.daemon.UpResponse\"\x00\x12I\n" +
+	"\x06Status\x12\x1d.netbird.daemon.StatusRequest\x1a\x1e.netbird.daemon.StatusResponse\"\x00\x12T\n" +
+	"\x0fSubscribeStatus\x12\x1d.netbird.daemon.StatusRequest\x1a\x1e.netbird.daemon.StatusResponse\"\x000\x01\x12C\n" +
+	"\x04Down\x12\x1b.netbird.daemon.DownRequest\x1a\x1c.netbird.daemon.DownResponse\"\x00\x12R\n" +
+	"\tGetConfig\x12 .netbird.daemon.GetConfigRequest\x1a!.netbird.daemon.GetConfigResponse\"\x00\x12[\n" +
+	"\fListNetworks\x12#.netbird.daemon.ListNetworksRequest\x1a$.netbird.daemon.ListNetworksResponse\"\x00\x12a\n" +
+	"\x0eSelectNetworks\x12%.netbird.daemon.SelectNetworksRequest\x1a&.netbird.daemon.SelectNetworksResponse\"\x00\x12c\n" +
+	"\x10DeselectNetworks\x12%.netbird.daemon.SelectNetworksRequest\x1a&.netbird.daemon.SelectNetworksResponse\"\x00\x12]\n" +
+	"\x0fForwardingRules\x12\x1c.netbird.daemon.EmptyRequest\x1a'.netbird.daemon.ForwardingRulesResponse\"\x03\x88\x02\x01\x12X\n" +
+	"\vDebugBundle\x12\".netbird.daemon.DebugBundleRequest\x1a#.netbird.daemon.DebugBundleResponse\"\x00\x12X\n" +
+	"\vGetLogLevel\x12\".netbird.daemon.GetLogLevelRequest\x1a#.netbird.daemon.GetLogLevelResponse\"\x00\x12X\n" +
+	"\vSetLogLevel\x12\".netbird.daemon.SetLogLevelRequest\x1a#.netbird.daemon.SetLogLevelResponse\"\x00\x12U\n" +
 	"\n" +
-	"ListStates\x12\x19.daemon.ListStatesRequest\x1a\x1a.daemon.ListStatesResponse\"\x00\x12E\n" +
+	"ListStates\x12!.netbird.daemon.ListStatesRequest\x1a\".netbird.daemon.ListStatesResponse\"\x00\x12U\n" +
 	"\n" +
-	"CleanState\x12\x19.daemon.CleanStateRequest\x1a\x1a.daemon.CleanStateResponse\"\x00\x12H\n" +
-	"\vDeleteState\x12\x1a.daemon.DeleteStateRequest\x1a\x1b.daemon.DeleteStateResponse\"\x00\x12u\n" +
-	"\x1aSetSyncResponsePersistence\x12).daemon.SetSyncResponsePersistenceRequest\x1a*.daemon.SetSyncResponsePersistenceResponse\"\x00\x12H\n" +
-	"\vTracePacket\x12\x1a.daemon.TracePacketRequest\x1a\x1b.daemon.TracePacketResponse\"\x00\x12F\n" +
-	"\fStartCapture\x12\x1b.daemon.StartCaptureRequest\x1a\x15.daemon.CapturePacket\"\x000\x01\x12]\n" +
-	"\x12StartBundleCapture\x12!.daemon.StartBundleCaptureRequest\x1a\".daemon.StartBundleCaptureResponse\"\x00\x12Z\n" +
-	"\x11StopBundleCapture\x12 .daemon.StopBundleCaptureRequest\x1a!.daemon.StopBundleCaptureResponse\"\x00\x12D\n" +
-	"\x0fSubscribeEvents\x12\x18.daemon.SubscribeRequest\x1a\x13.daemon.SystemEvent\"\x000\x01\x12B\n" +
-	"\tGetEvents\x12\x18.daemon.GetEventsRequest\x1a\x19.daemon.GetEventsResponse\"\x00\x12N\n" +
-	"\rRegisterUILog\x12\x1c.daemon.RegisterUILogRequest\x1a\x1d.daemon.RegisterUILogResponse\"\x00\x12N\n" +
-	"\rSwitchProfile\x12\x1c.daemon.SwitchProfileRequest\x1a\x1d.daemon.SwitchProfileResponse\"\x00\x12B\n" +
-	"\tSetConfig\x12\x18.daemon.SetConfigRequest\x1a\x19.daemon.SetConfigResponse\"\x00\x12E\n" +
+	"CleanState\x12!.netbird.daemon.CleanStateRequest\x1a\".netbird.daemon.CleanStateResponse\"\x00\x12X\n" +
+	"\vDeleteState\x12\".netbird.daemon.DeleteStateRequest\x1a#.netbird.daemon.DeleteStateResponse\"\x00\x12\x85\x01\n" +
+	"\x1aSetSyncResponsePersistence\x121.netbird.daemon.SetSyncResponsePersistenceRequest\x1a2.netbird.daemon.SetSyncResponsePersistenceResponse\"\x00\x12X\n" +
+	"\vTracePacket\x12\".netbird.daemon.TracePacketRequest\x1a#.netbird.daemon.TracePacketResponse\"\x00\x12V\n" +
+	"\fStartCapture\x12#.netbird.daemon.StartCaptureRequest\x1a\x1d.netbird.daemon.CapturePacket\"\x000\x01\x12m\n" +
+	"\x12StartBundleCapture\x12).netbird.daemon.StartBundleCaptureRequest\x1a*.netbird.daemon.StartBundleCaptureResponse\"\x00\x12j\n" +
+	"\x11StopBundleCapture\x12(.netbird.daemon.StopBundleCaptureRequest\x1a).netbird.daemon.StopBundleCaptureResponse\"\x00\x12T\n" +
+	"\x0fSubscribeEvents\x12 .netbird.daemon.SubscribeRequest\x1a\x1b.netbird.daemon.SystemEvent\"\x000\x01\x12R\n" +
+	"\tGetEvents\x12 .netbird.daemon.GetEventsRequest\x1a!.netbird.daemon.GetEventsResponse\"\x00\x12^\n" +
+	"\rRegisterUILog\x12$.netbird.daemon.RegisterUILogRequest\x1a%.netbird.daemon.RegisterUILogResponse\"\x00\x12^\n" +
+	"\rSwitchProfile\x12$.netbird.daemon.SwitchProfileRequest\x1a%.netbird.daemon.SwitchProfileResponse\"\x00\x12R\n" +
+	"\tSetConfig\x12 .netbird.daemon.SetConfigRequest\x1a!.netbird.daemon.SetConfigResponse\"\x00\x12U\n" +
 	"\n" +
-	"AddProfile\x12\x19.daemon.AddProfileRequest\x1a\x1a.daemon.AddProfileResponse\"\x00\x12N\n" +
-	"\rRenameProfile\x12\x1c.daemon.RenameProfileRequest\x1a\x1d.daemon.RenameProfileResponse\"\x00\x12N\n" +
-	"\rRemoveProfile\x12\x1c.daemon.RemoveProfileRequest\x1a\x1d.daemon.RemoveProfileResponse\"\x00\x12K\n" +
-	"\fClaimProfile\x12\x1b.daemon.ClaimProfileRequest\x1a\x1c.daemon.ClaimProfileResponse\"\x00\x12K\n" +
-	"\fListProfiles\x12\x1b.daemon.ListProfilesRequest\x1a\x1c.daemon.ListProfilesResponse\"\x00\x12W\n" +
-	"\x10GetActiveProfile\x12\x1f.daemon.GetActiveProfileRequest\x1a .daemon.GetActiveProfileResponse\"\x00\x129\n" +
-	"\x06Logout\x12\x15.daemon.LogoutRequest\x1a\x16.daemon.LogoutResponse\"\x00\x12H\n" +
-	"\vGetFeatures\x12\x1a.daemon.GetFeaturesRequest\x1a\x1b.daemon.GetFeaturesResponse\"\x00\x12N\n" +
-	"\rTriggerUpdate\x12\x1c.daemon.TriggerUpdateRequest\x1a\x1d.daemon.TriggerUpdateResponse\"\x00\x12Z\n" +
-	"\x11GetPeerSSHHostKey\x12 .daemon.GetPeerSSHHostKeyRequest\x1a!.daemon.GetPeerSSHHostKeyResponse\"\x00\x12Q\n" +
-	"\x0eRequestJWTAuth\x12\x1d.daemon.RequestJWTAuthRequest\x1a\x1e.daemon.RequestJWTAuthResponse\"\x00\x12K\n" +
-	"\fWaitJWTToken\x12\x1b.daemon.WaitJWTTokenRequest\x1a\x1c.daemon.WaitJWTTokenResponse\"\x00\x12o\n" +
-	"\x18RequestExtendAuthSession\x12'.daemon.RequestExtendAuthSessionRequest\x1a(.daemon.RequestExtendAuthSessionResponse\"\x00\x12f\n" +
-	"\x15WaitExtendAuthSession\x12$.daemon.WaitExtendAuthSessionRequest\x1a%.daemon.WaitExtendAuthSessionResponse\"\x00\x12f\n" +
-	"\x15DismissSessionWarning\x12$.daemon.DismissSessionWarningRequest\x1a%.daemon.DismissSessionWarningResponse\"\x00\x12T\n" +
-	"\x0fStartCPUProfile\x12\x1e.daemon.StartCPUProfileRequest\x1a\x1f.daemon.StartCPUProfileResponse\"\x00\x12Q\n" +
-	"\x0eStopCPUProfile\x12\x1d.daemon.StopCPUProfileRequest\x1a\x1e.daemon.StopCPUProfileResponse\"\x00\x12W\n" +
-	"\x12GetInstallerResult\x12\x1e.daemon.InstallerResultRequest\x1a\x1f.daemon.InstallerResultResponse\"\x00\x12M\n" +
-	"\rExposeService\x12\x1c.daemon.ExposeServiceRequest\x1a\x1a.daemon.ExposeServiceEvent\"\x000\x01\x12T\n" +
-	"\x0fRespondApproval\x12\x1e.daemon.RespondApprovalRequest\x1a\x1f.daemon.RespondApprovalResponse\"\x00\x12K\n" +
-	"\fWailsUIReady\x12\x1b.daemon.WailsUIReadyRequest\x1a\x1c.daemon.WailsUIReadyResponse\"\x00B\bZ\x06/protob\x06proto3"
+	"AddProfile\x12!.netbird.daemon.AddProfileRequest\x1a\".netbird.daemon.AddProfileResponse\"\x00\x12^\n" +
+	"\rRenameProfile\x12$.netbird.daemon.RenameProfileRequest\x1a%.netbird.daemon.RenameProfileResponse\"\x00\x12^\n" +
+	"\rRemoveProfile\x12$.netbird.daemon.RemoveProfileRequest\x1a%.netbird.daemon.RemoveProfileResponse\"\x00\x12[\n" +
+	"\fClaimProfile\x12#.netbird.daemon.ClaimProfileRequest\x1a$.netbird.daemon.ClaimProfileResponse\"\x00\x12[\n" +
+	"\fListProfiles\x12#.netbird.daemon.ListProfilesRequest\x1a$.netbird.daemon.ListProfilesResponse\"\x00\x12g\n" +
+	"\x10GetActiveProfile\x12'.netbird.daemon.GetActiveProfileRequest\x1a(.netbird.daemon.GetActiveProfileResponse\"\x00\x12I\n" +
+	"\x06Logout\x12\x1d.netbird.daemon.LogoutRequest\x1a\x1e.netbird.daemon.LogoutResponse\"\x00\x12X\n" +
+	"\vGetFeatures\x12\".netbird.daemon.GetFeaturesRequest\x1a#.netbird.daemon.GetFeaturesResponse\"\x00\x12^\n" +
+	"\rTriggerUpdate\x12$.netbird.daemon.TriggerUpdateRequest\x1a%.netbird.daemon.TriggerUpdateResponse\"\x00\x12j\n" +
+	"\x11GetPeerSSHHostKey\x12(.netbird.daemon.GetPeerSSHHostKeyRequest\x1a).netbird.daemon.GetPeerSSHHostKeyResponse\"\x00\x12a\n" +
+	"\x0eRequestJWTAuth\x12%.netbird.daemon.RequestJWTAuthRequest\x1a&.netbird.daemon.RequestJWTAuthResponse\"\x00\x12[\n" +
+	"\fWaitJWTToken\x12#.netbird.daemon.WaitJWTTokenRequest\x1a$.netbird.daemon.WaitJWTTokenResponse\"\x00\x12\x7f\n" +
+	"\x18RequestExtendAuthSession\x12/.netbird.daemon.RequestExtendAuthSessionRequest\x1a0.netbird.daemon.RequestExtendAuthSessionResponse\"\x00\x12v\n" +
+	"\x15WaitExtendAuthSession\x12,.netbird.daemon.WaitExtendAuthSessionRequest\x1a-.netbird.daemon.WaitExtendAuthSessionResponse\"\x00\x12v\n" +
+	"\x15DismissSessionWarning\x12,.netbird.daemon.DismissSessionWarningRequest\x1a-.netbird.daemon.DismissSessionWarningResponse\"\x00\x12d\n" +
+	"\x0fStartCPUProfile\x12&.netbird.daemon.StartCPUProfileRequest\x1a'.netbird.daemon.StartCPUProfileResponse\"\x00\x12a\n" +
+	"\x0eStopCPUProfile\x12%.netbird.daemon.StopCPUProfileRequest\x1a&.netbird.daemon.StopCPUProfileResponse\"\x00\x12g\n" +
+	"\x12GetInstallerResult\x12&.netbird.daemon.InstallerResultRequest\x1a'.netbird.daemon.InstallerResultResponse\"\x00\x12]\n" +
+	"\rExposeService\x12$.netbird.daemon.ExposeServiceRequest\x1a\".netbird.daemon.ExposeServiceEvent\"\x000\x01\x12d\n" +
+	"\x0fRespondApproval\x12&.netbird.daemon.RespondApprovalRequest\x1a'.netbird.daemon.RespondApprovalResponse\"\x00\x12[\n" +
+	"\fWailsUIReady\x12#.netbird.daemon.WailsUIReadyRequest\x1a$.netbird.daemon.WailsUIReadyResponse\"\x00B\bZ\x06/protob\x06proto3"
 
 var (
 	file_daemon_proto_rawDescOnce sync.Once
@@ -8247,267 +8247,267 @@ func file_daemon_proto_rawDescGZIP() []byte {
 var file_daemon_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_daemon_proto_msgTypes = make([]protoimpl.MessageInfo, 116)
 var file_daemon_proto_goTypes = []any{
-	(LogLevel)(0),                              // 0: daemon.LogLevel
-	(ExposeProtocol)(0),                        // 1: daemon.ExposeProtocol
-	(SystemEvent_Severity)(0),                  // 2: daemon.SystemEvent.Severity
-	(SystemEvent_Category)(0),                  // 3: daemon.SystemEvent.Category
-	(*EmptyRequest)(nil),                       // 4: daemon.EmptyRequest
-	(*LoginRequest)(nil),                       // 5: daemon.LoginRequest
-	(*LoginResponse)(nil),                      // 6: daemon.LoginResponse
-	(*WaitSSOLoginRequest)(nil),                // 7: daemon.WaitSSOLoginRequest
-	(*WaitSSOLoginResponse)(nil),               // 8: daemon.WaitSSOLoginResponse
-	(*UpRequest)(nil),                          // 9: daemon.UpRequest
-	(*UpResponse)(nil),                         // 10: daemon.UpResponse
-	(*StatusRequest)(nil),                      // 11: daemon.StatusRequest
-	(*StatusResponse)(nil),                     // 12: daemon.StatusResponse
-	(*DownRequest)(nil),                        // 13: daemon.DownRequest
-	(*DownResponse)(nil),                       // 14: daemon.DownResponse
-	(*GetConfigRequest)(nil),                   // 15: daemon.GetConfigRequest
-	(*GetConfigResponse)(nil),                  // 16: daemon.GetConfigResponse
-	(*PeerState)(nil),                          // 17: daemon.PeerState
-	(*LocalPeerState)(nil),                     // 18: daemon.LocalPeerState
-	(*SignalState)(nil),                        // 19: daemon.SignalState
-	(*ManagementState)(nil),                    // 20: daemon.ManagementState
-	(*RelayState)(nil),                         // 21: daemon.RelayState
-	(*NSGroupState)(nil),                       // 22: daemon.NSGroupState
-	(*SSHSessionInfo)(nil),                     // 23: daemon.SSHSessionInfo
-	(*SSHServerState)(nil),                     // 24: daemon.SSHServerState
-	(*VNCSessionInfo)(nil),                     // 25: daemon.VNCSessionInfo
-	(*VNCServerState)(nil),                     // 26: daemon.VNCServerState
-	(*FullStatus)(nil),                         // 27: daemon.FullStatus
-	(*ListNetworksRequest)(nil),                // 28: daemon.ListNetworksRequest
-	(*ListNetworksResponse)(nil),               // 29: daemon.ListNetworksResponse
-	(*SelectNetworksRequest)(nil),              // 30: daemon.SelectNetworksRequest
-	(*SelectNetworksResponse)(nil),             // 31: daemon.SelectNetworksResponse
-	(*IPList)(nil),                             // 32: daemon.IPList
-	(*Network)(nil),                            // 33: daemon.Network
-	(*PortInfo)(nil),                           // 34: daemon.PortInfo
-	(*ForwardingRule)(nil),                     // 35: daemon.ForwardingRule
-	(*ForwardingRulesResponse)(nil),            // 36: daemon.ForwardingRulesResponse
-	(*DebugBundleRequest)(nil),                 // 37: daemon.DebugBundleRequest
-	(*DebugBundleResponse)(nil),                // 38: daemon.DebugBundleResponse
-	(*GetLogLevelRequest)(nil),                 // 39: daemon.GetLogLevelRequest
-	(*GetLogLevelResponse)(nil),                // 40: daemon.GetLogLevelResponse
-	(*SetLogLevelRequest)(nil),                 // 41: daemon.SetLogLevelRequest
-	(*SetLogLevelResponse)(nil),                // 42: daemon.SetLogLevelResponse
-	(*RegisterUILogRequest)(nil),               // 43: daemon.RegisterUILogRequest
-	(*RegisterUILogResponse)(nil),              // 44: daemon.RegisterUILogResponse
-	(*State)(nil),                              // 45: daemon.State
-	(*ListStatesRequest)(nil),                  // 46: daemon.ListStatesRequest
-	(*ListStatesResponse)(nil),                 // 47: daemon.ListStatesResponse
-	(*CleanStateRequest)(nil),                  // 48: daemon.CleanStateRequest
-	(*CleanStateResponse)(nil),                 // 49: daemon.CleanStateResponse
-	(*DeleteStateRequest)(nil),                 // 50: daemon.DeleteStateRequest
-	(*DeleteStateResponse)(nil),                // 51: daemon.DeleteStateResponse
-	(*SetSyncResponsePersistenceRequest)(nil),  // 52: daemon.SetSyncResponsePersistenceRequest
-	(*SetSyncResponsePersistenceResponse)(nil), // 53: daemon.SetSyncResponsePersistenceResponse
-	(*TCPFlags)(nil),                           // 54: daemon.TCPFlags
-	(*TracePacketRequest)(nil),                 // 55: daemon.TracePacketRequest
-	(*TraceStage)(nil),                         // 56: daemon.TraceStage
-	(*TracePacketResponse)(nil),                // 57: daemon.TracePacketResponse
-	(*SubscribeRequest)(nil),                   // 58: daemon.SubscribeRequest
-	(*SystemEvent)(nil),                        // 59: daemon.SystemEvent
-	(*GetEventsRequest)(nil),                   // 60: daemon.GetEventsRequest
-	(*GetEventsResponse)(nil),                  // 61: daemon.GetEventsResponse
-	(*SwitchProfileRequest)(nil),               // 62: daemon.SwitchProfileRequest
-	(*SwitchProfileResponse)(nil),              // 63: daemon.SwitchProfileResponse
-	(*SetConfigRequest)(nil),                   // 64: daemon.SetConfigRequest
-	(*SetConfigResponse)(nil),                  // 65: daemon.SetConfigResponse
-	(*AddProfileRequest)(nil),                  // 66: daemon.AddProfileRequest
-	(*AddProfileResponse)(nil),                 // 67: daemon.AddProfileResponse
-	(*RenameProfileRequest)(nil),               // 68: daemon.RenameProfileRequest
-	(*RenameProfileResponse)(nil),              // 69: daemon.RenameProfileResponse
-	(*RemoveProfileRequest)(nil),               // 70: daemon.RemoveProfileRequest
-	(*RemoveProfileResponse)(nil),              // 71: daemon.RemoveProfileResponse
-	(*ClaimProfileRequest)(nil),                // 72: daemon.ClaimProfileRequest
-	(*ClaimProfileResponse)(nil),               // 73: daemon.ClaimProfileResponse
-	(*ListProfilesRequest)(nil),                // 74: daemon.ListProfilesRequest
-	(*ListProfilesResponse)(nil),               // 75: daemon.ListProfilesResponse
-	(*Profile)(nil),                            // 76: daemon.Profile
-	(*GetActiveProfileRequest)(nil),            // 77: daemon.GetActiveProfileRequest
-	(*GetActiveProfileResponse)(nil),           // 78: daemon.GetActiveProfileResponse
-	(*LogoutRequest)(nil),                      // 79: daemon.LogoutRequest
-	(*LogoutResponse)(nil),                     // 80: daemon.LogoutResponse
-	(*WailsUIReadyRequest)(nil),                // 81: daemon.WailsUIReadyRequest
-	(*WailsUIReadyResponse)(nil),               // 82: daemon.WailsUIReadyResponse
-	(*GetFeaturesRequest)(nil),                 // 83: daemon.GetFeaturesRequest
-	(*GetFeaturesResponse)(nil),                // 84: daemon.GetFeaturesResponse
-	(*MDMManagedFieldsViolation)(nil),          // 85: daemon.MDMManagedFieldsViolation
-	(*TriggerUpdateRequest)(nil),               // 86: daemon.TriggerUpdateRequest
-	(*TriggerUpdateResponse)(nil),              // 87: daemon.TriggerUpdateResponse
-	(*GetPeerSSHHostKeyRequest)(nil),           // 88: daemon.GetPeerSSHHostKeyRequest
-	(*GetPeerSSHHostKeyResponse)(nil),          // 89: daemon.GetPeerSSHHostKeyResponse
-	(*RequestJWTAuthRequest)(nil),              // 90: daemon.RequestJWTAuthRequest
-	(*RequestJWTAuthResponse)(nil),             // 91: daemon.RequestJWTAuthResponse
-	(*WaitJWTTokenRequest)(nil),                // 92: daemon.WaitJWTTokenRequest
-	(*WaitJWTTokenResponse)(nil),               // 93: daemon.WaitJWTTokenResponse
-	(*RequestExtendAuthSessionRequest)(nil),    // 94: daemon.RequestExtendAuthSessionRequest
-	(*RequestExtendAuthSessionResponse)(nil),   // 95: daemon.RequestExtendAuthSessionResponse
-	(*WaitExtendAuthSessionRequest)(nil),       // 96: daemon.WaitExtendAuthSessionRequest
-	(*WaitExtendAuthSessionResponse)(nil),      // 97: daemon.WaitExtendAuthSessionResponse
-	(*DismissSessionWarningRequest)(nil),       // 98: daemon.DismissSessionWarningRequest
-	(*DismissSessionWarningResponse)(nil),      // 99: daemon.DismissSessionWarningResponse
-	(*StartCPUProfileRequest)(nil),             // 100: daemon.StartCPUProfileRequest
-	(*StartCPUProfileResponse)(nil),            // 101: daemon.StartCPUProfileResponse
-	(*StopCPUProfileRequest)(nil),              // 102: daemon.StopCPUProfileRequest
-	(*StopCPUProfileResponse)(nil),             // 103: daemon.StopCPUProfileResponse
-	(*InstallerResultRequest)(nil),             // 104: daemon.InstallerResultRequest
-	(*InstallerResultResponse)(nil),            // 105: daemon.InstallerResultResponse
-	(*ExposeServiceRequest)(nil),               // 106: daemon.ExposeServiceRequest
-	(*ExposeServiceEvent)(nil),                 // 107: daemon.ExposeServiceEvent
-	(*ExposeServiceReady)(nil),                 // 108: daemon.ExposeServiceReady
-	(*StartCaptureRequest)(nil),                // 109: daemon.StartCaptureRequest
-	(*CapturePacket)(nil),                      // 110: daemon.CapturePacket
-	(*StartBundleCaptureRequest)(nil),          // 111: daemon.StartBundleCaptureRequest
-	(*StartBundleCaptureResponse)(nil),         // 112: daemon.StartBundleCaptureResponse
-	(*StopBundleCaptureRequest)(nil),           // 113: daemon.StopBundleCaptureRequest
-	(*StopBundleCaptureResponse)(nil),          // 114: daemon.StopBundleCaptureResponse
-	(*RespondApprovalRequest)(nil),             // 115: daemon.RespondApprovalRequest
-	(*RespondApprovalResponse)(nil),            // 116: daemon.RespondApprovalResponse
-	nil,                                        // 117: daemon.Network.ResolvedIPsEntry
-	(*PortInfo_Range)(nil),                     // 118: daemon.PortInfo.Range
-	nil,                                        // 119: daemon.SystemEvent.MetadataEntry
+	(LogLevel)(0),                              // 0: netbird.daemon.LogLevel
+	(ExposeProtocol)(0),                        // 1: netbird.daemon.ExposeProtocol
+	(SystemEvent_Severity)(0),                  // 2: netbird.daemon.SystemEvent.Severity
+	(SystemEvent_Category)(0),                  // 3: netbird.daemon.SystemEvent.Category
+	(*EmptyRequest)(nil),                       // 4: netbird.daemon.EmptyRequest
+	(*LoginRequest)(nil),                       // 5: netbird.daemon.LoginRequest
+	(*LoginResponse)(nil),                      // 6: netbird.daemon.LoginResponse
+	(*WaitSSOLoginRequest)(nil),                // 7: netbird.daemon.WaitSSOLoginRequest
+	(*WaitSSOLoginResponse)(nil),               // 8: netbird.daemon.WaitSSOLoginResponse
+	(*UpRequest)(nil),                          // 9: netbird.daemon.UpRequest
+	(*UpResponse)(nil),                         // 10: netbird.daemon.UpResponse
+	(*StatusRequest)(nil),                      // 11: netbird.daemon.StatusRequest
+	(*StatusResponse)(nil),                     // 12: netbird.daemon.StatusResponse
+	(*DownRequest)(nil),                        // 13: netbird.daemon.DownRequest
+	(*DownResponse)(nil),                       // 14: netbird.daemon.DownResponse
+	(*GetConfigRequest)(nil),                   // 15: netbird.daemon.GetConfigRequest
+	(*GetConfigResponse)(nil),                  // 16: netbird.daemon.GetConfigResponse
+	(*PeerState)(nil),                          // 17: netbird.daemon.PeerState
+	(*LocalPeerState)(nil),                     // 18: netbird.daemon.LocalPeerState
+	(*SignalState)(nil),                        // 19: netbird.daemon.SignalState
+	(*ManagementState)(nil),                    // 20: netbird.daemon.ManagementState
+	(*RelayState)(nil),                         // 21: netbird.daemon.RelayState
+	(*NSGroupState)(nil),                       // 22: netbird.daemon.NSGroupState
+	(*SSHSessionInfo)(nil),                     // 23: netbird.daemon.SSHSessionInfo
+	(*SSHServerState)(nil),                     // 24: netbird.daemon.SSHServerState
+	(*VNCSessionInfo)(nil),                     // 25: netbird.daemon.VNCSessionInfo
+	(*VNCServerState)(nil),                     // 26: netbird.daemon.VNCServerState
+	(*FullStatus)(nil),                         // 27: netbird.daemon.FullStatus
+	(*ListNetworksRequest)(nil),                // 28: netbird.daemon.ListNetworksRequest
+	(*ListNetworksResponse)(nil),               // 29: netbird.daemon.ListNetworksResponse
+	(*SelectNetworksRequest)(nil),              // 30: netbird.daemon.SelectNetworksRequest
+	(*SelectNetworksResponse)(nil),             // 31: netbird.daemon.SelectNetworksResponse
+	(*IPList)(nil),                             // 32: netbird.daemon.IPList
+	(*Network)(nil),                            // 33: netbird.daemon.Network
+	(*PortInfo)(nil),                           // 34: netbird.daemon.PortInfo
+	(*ForwardingRule)(nil),                     // 35: netbird.daemon.ForwardingRule
+	(*ForwardingRulesResponse)(nil),            // 36: netbird.daemon.ForwardingRulesResponse
+	(*DebugBundleRequest)(nil),                 // 37: netbird.daemon.DebugBundleRequest
+	(*DebugBundleResponse)(nil),                // 38: netbird.daemon.DebugBundleResponse
+	(*GetLogLevelRequest)(nil),                 // 39: netbird.daemon.GetLogLevelRequest
+	(*GetLogLevelResponse)(nil),                // 40: netbird.daemon.GetLogLevelResponse
+	(*SetLogLevelRequest)(nil),                 // 41: netbird.daemon.SetLogLevelRequest
+	(*SetLogLevelResponse)(nil),                // 42: netbird.daemon.SetLogLevelResponse
+	(*RegisterUILogRequest)(nil),               // 43: netbird.daemon.RegisterUILogRequest
+	(*RegisterUILogResponse)(nil),              // 44: netbird.daemon.RegisterUILogResponse
+	(*State)(nil),                              // 45: netbird.daemon.State
+	(*ListStatesRequest)(nil),                  // 46: netbird.daemon.ListStatesRequest
+	(*ListStatesResponse)(nil),                 // 47: netbird.daemon.ListStatesResponse
+	(*CleanStateRequest)(nil),                  // 48: netbird.daemon.CleanStateRequest
+	(*CleanStateResponse)(nil),                 // 49: netbird.daemon.CleanStateResponse
+	(*DeleteStateRequest)(nil),                 // 50: netbird.daemon.DeleteStateRequest
+	(*DeleteStateResponse)(nil),                // 51: netbird.daemon.DeleteStateResponse
+	(*SetSyncResponsePersistenceRequest)(nil),  // 52: netbird.daemon.SetSyncResponsePersistenceRequest
+	(*SetSyncResponsePersistenceResponse)(nil), // 53: netbird.daemon.SetSyncResponsePersistenceResponse
+	(*TCPFlags)(nil),                           // 54: netbird.daemon.TCPFlags
+	(*TracePacketRequest)(nil),                 // 55: netbird.daemon.TracePacketRequest
+	(*TraceStage)(nil),                         // 56: netbird.daemon.TraceStage
+	(*TracePacketResponse)(nil),                // 57: netbird.daemon.TracePacketResponse
+	(*SubscribeRequest)(nil),                   // 58: netbird.daemon.SubscribeRequest
+	(*SystemEvent)(nil),                        // 59: netbird.daemon.SystemEvent
+	(*GetEventsRequest)(nil),                   // 60: netbird.daemon.GetEventsRequest
+	(*GetEventsResponse)(nil),                  // 61: netbird.daemon.GetEventsResponse
+	(*SwitchProfileRequest)(nil),               // 62: netbird.daemon.SwitchProfileRequest
+	(*SwitchProfileResponse)(nil),              // 63: netbird.daemon.SwitchProfileResponse
+	(*SetConfigRequest)(nil),                   // 64: netbird.daemon.SetConfigRequest
+	(*SetConfigResponse)(nil),                  // 65: netbird.daemon.SetConfigResponse
+	(*AddProfileRequest)(nil),                  // 66: netbird.daemon.AddProfileRequest
+	(*AddProfileResponse)(nil),                 // 67: netbird.daemon.AddProfileResponse
+	(*RenameProfileRequest)(nil),               // 68: netbird.daemon.RenameProfileRequest
+	(*RenameProfileResponse)(nil),              // 69: netbird.daemon.RenameProfileResponse
+	(*RemoveProfileRequest)(nil),               // 70: netbird.daemon.RemoveProfileRequest
+	(*RemoveProfileResponse)(nil),              // 71: netbird.daemon.RemoveProfileResponse
+	(*ClaimProfileRequest)(nil),                // 72: netbird.daemon.ClaimProfileRequest
+	(*ClaimProfileResponse)(nil),               // 73: netbird.daemon.ClaimProfileResponse
+	(*ListProfilesRequest)(nil),                // 74: netbird.daemon.ListProfilesRequest
+	(*ListProfilesResponse)(nil),               // 75: netbird.daemon.ListProfilesResponse
+	(*Profile)(nil),                            // 76: netbird.daemon.Profile
+	(*GetActiveProfileRequest)(nil),            // 77: netbird.daemon.GetActiveProfileRequest
+	(*GetActiveProfileResponse)(nil),           // 78: netbird.daemon.GetActiveProfileResponse
+	(*LogoutRequest)(nil),                      // 79: netbird.daemon.LogoutRequest
+	(*LogoutResponse)(nil),                     // 80: netbird.daemon.LogoutResponse
+	(*WailsUIReadyRequest)(nil),                // 81: netbird.daemon.WailsUIReadyRequest
+	(*WailsUIReadyResponse)(nil),               // 82: netbird.daemon.WailsUIReadyResponse
+	(*GetFeaturesRequest)(nil),                 // 83: netbird.daemon.GetFeaturesRequest
+	(*GetFeaturesResponse)(nil),                // 84: netbird.daemon.GetFeaturesResponse
+	(*MDMManagedFieldsViolation)(nil),          // 85: netbird.daemon.MDMManagedFieldsViolation
+	(*TriggerUpdateRequest)(nil),               // 86: netbird.daemon.TriggerUpdateRequest
+	(*TriggerUpdateResponse)(nil),              // 87: netbird.daemon.TriggerUpdateResponse
+	(*GetPeerSSHHostKeyRequest)(nil),           // 88: netbird.daemon.GetPeerSSHHostKeyRequest
+	(*GetPeerSSHHostKeyResponse)(nil),          // 89: netbird.daemon.GetPeerSSHHostKeyResponse
+	(*RequestJWTAuthRequest)(nil),              // 90: netbird.daemon.RequestJWTAuthRequest
+	(*RequestJWTAuthResponse)(nil),             // 91: netbird.daemon.RequestJWTAuthResponse
+	(*WaitJWTTokenRequest)(nil),                // 92: netbird.daemon.WaitJWTTokenRequest
+	(*WaitJWTTokenResponse)(nil),               // 93: netbird.daemon.WaitJWTTokenResponse
+	(*RequestExtendAuthSessionRequest)(nil),    // 94: netbird.daemon.RequestExtendAuthSessionRequest
+	(*RequestExtendAuthSessionResponse)(nil),   // 95: netbird.daemon.RequestExtendAuthSessionResponse
+	(*WaitExtendAuthSessionRequest)(nil),       // 96: netbird.daemon.WaitExtendAuthSessionRequest
+	(*WaitExtendAuthSessionResponse)(nil),      // 97: netbird.daemon.WaitExtendAuthSessionResponse
+	(*DismissSessionWarningRequest)(nil),       // 98: netbird.daemon.DismissSessionWarningRequest
+	(*DismissSessionWarningResponse)(nil),      // 99: netbird.daemon.DismissSessionWarningResponse
+	(*StartCPUProfileRequest)(nil),             // 100: netbird.daemon.StartCPUProfileRequest
+	(*StartCPUProfileResponse)(nil),            // 101: netbird.daemon.StartCPUProfileResponse
+	(*StopCPUProfileRequest)(nil),              // 102: netbird.daemon.StopCPUProfileRequest
+	(*StopCPUProfileResponse)(nil),             // 103: netbird.daemon.StopCPUProfileResponse
+	(*InstallerResultRequest)(nil),             // 104: netbird.daemon.InstallerResultRequest
+	(*InstallerResultResponse)(nil),            // 105: netbird.daemon.InstallerResultResponse
+	(*ExposeServiceRequest)(nil),               // 106: netbird.daemon.ExposeServiceRequest
+	(*ExposeServiceEvent)(nil),                 // 107: netbird.daemon.ExposeServiceEvent
+	(*ExposeServiceReady)(nil),                 // 108: netbird.daemon.ExposeServiceReady
+	(*StartCaptureRequest)(nil),                // 109: netbird.daemon.StartCaptureRequest
+	(*CapturePacket)(nil),                      // 110: netbird.daemon.CapturePacket
+	(*StartBundleCaptureRequest)(nil),          // 111: netbird.daemon.StartBundleCaptureRequest
+	(*StartBundleCaptureResponse)(nil),         // 112: netbird.daemon.StartBundleCaptureResponse
+	(*StopBundleCaptureRequest)(nil),           // 113: netbird.daemon.StopBundleCaptureRequest
+	(*StopBundleCaptureResponse)(nil),          // 114: netbird.daemon.StopBundleCaptureResponse
+	(*RespondApprovalRequest)(nil),             // 115: netbird.daemon.RespondApprovalRequest
+	(*RespondApprovalResponse)(nil),            // 116: netbird.daemon.RespondApprovalResponse
+	nil,                                        // 117: netbird.daemon.Network.ResolvedIPsEntry
+	(*PortInfo_Range)(nil),                     // 118: netbird.daemon.PortInfo.Range
+	nil,                                        // 119: netbird.daemon.SystemEvent.MetadataEntry
 	(*durationpb.Duration)(nil),                // 120: google.protobuf.Duration
 	(*timestamppb.Timestamp)(nil),              // 121: google.protobuf.Timestamp
 }
 var file_daemon_proto_depIdxs = []int32{
-	120, // 0: daemon.LoginRequest.dnsRouteInterval:type_name -> google.protobuf.Duration
-	27,  // 1: daemon.StatusResponse.fullStatus:type_name -> daemon.FullStatus
-	121, // 2: daemon.StatusResponse.sessionExpiresAt:type_name -> google.protobuf.Timestamp
-	121, // 3: daemon.PeerState.connStatusUpdate:type_name -> google.protobuf.Timestamp
-	121, // 4: daemon.PeerState.lastWireguardHandshake:type_name -> google.protobuf.Timestamp
-	120, // 5: daemon.PeerState.latency:type_name -> google.protobuf.Duration
-	23,  // 6: daemon.SSHServerState.sessions:type_name -> daemon.SSHSessionInfo
-	25,  // 7: daemon.VNCServerState.sessions:type_name -> daemon.VNCSessionInfo
-	20,  // 8: daemon.FullStatus.managementState:type_name -> daemon.ManagementState
-	19,  // 9: daemon.FullStatus.signalState:type_name -> daemon.SignalState
-	18,  // 10: daemon.FullStatus.localPeerState:type_name -> daemon.LocalPeerState
-	17,  // 11: daemon.FullStatus.peers:type_name -> daemon.PeerState
-	21,  // 12: daemon.FullStatus.relays:type_name -> daemon.RelayState
-	22,  // 13: daemon.FullStatus.dns_servers:type_name -> daemon.NSGroupState
-	59,  // 14: daemon.FullStatus.events:type_name -> daemon.SystemEvent
-	24,  // 15: daemon.FullStatus.sshServerState:type_name -> daemon.SSHServerState
-	26,  // 16: daemon.FullStatus.vncServerState:type_name -> daemon.VNCServerState
-	33,  // 17: daemon.ListNetworksResponse.routes:type_name -> daemon.Network
-	117, // 18: daemon.Network.resolvedIPs:type_name -> daemon.Network.ResolvedIPsEntry
-	118, // 19: daemon.PortInfo.range:type_name -> daemon.PortInfo.Range
-	34,  // 20: daemon.ForwardingRule.destinationPort:type_name -> daemon.PortInfo
-	34,  // 21: daemon.ForwardingRule.translatedPort:type_name -> daemon.PortInfo
-	35,  // 22: daemon.ForwardingRulesResponse.rules:type_name -> daemon.ForwardingRule
-	0,   // 23: daemon.GetLogLevelResponse.level:type_name -> daemon.LogLevel
-	0,   // 24: daemon.SetLogLevelRequest.level:type_name -> daemon.LogLevel
-	45,  // 25: daemon.ListStatesResponse.states:type_name -> daemon.State
-	54,  // 26: daemon.TracePacketRequest.tcp_flags:type_name -> daemon.TCPFlags
-	56,  // 27: daemon.TracePacketResponse.stages:type_name -> daemon.TraceStage
-	2,   // 28: daemon.SystemEvent.severity:type_name -> daemon.SystemEvent.Severity
-	3,   // 29: daemon.SystemEvent.category:type_name -> daemon.SystemEvent.Category
-	121, // 30: daemon.SystemEvent.timestamp:type_name -> google.protobuf.Timestamp
-	119, // 31: daemon.SystemEvent.metadata:type_name -> daemon.SystemEvent.MetadataEntry
-	59,  // 32: daemon.GetEventsResponse.events:type_name -> daemon.SystemEvent
-	120, // 33: daemon.SetConfigRequest.dnsRouteInterval:type_name -> google.protobuf.Duration
-	76,  // 34: daemon.ListProfilesResponse.profiles:type_name -> daemon.Profile
-	121, // 35: daemon.WaitExtendAuthSessionResponse.sessionExpiresAt:type_name -> google.protobuf.Timestamp
-	1,   // 36: daemon.ExposeServiceRequest.protocol:type_name -> daemon.ExposeProtocol
-	108, // 37: daemon.ExposeServiceEvent.ready:type_name -> daemon.ExposeServiceReady
-	120, // 38: daemon.StartCaptureRequest.duration:type_name -> google.protobuf.Duration
-	120, // 39: daemon.StartBundleCaptureRequest.timeout:type_name -> google.protobuf.Duration
-	32,  // 40: daemon.Network.ResolvedIPsEntry.value:type_name -> daemon.IPList
-	5,   // 41: daemon.DaemonService.Login:input_type -> daemon.LoginRequest
-	7,   // 42: daemon.DaemonService.WaitSSOLogin:input_type -> daemon.WaitSSOLoginRequest
-	9,   // 43: daemon.DaemonService.Up:input_type -> daemon.UpRequest
-	11,  // 44: daemon.DaemonService.Status:input_type -> daemon.StatusRequest
-	11,  // 45: daemon.DaemonService.SubscribeStatus:input_type -> daemon.StatusRequest
-	13,  // 46: daemon.DaemonService.Down:input_type -> daemon.DownRequest
-	15,  // 47: daemon.DaemonService.GetConfig:input_type -> daemon.GetConfigRequest
-	28,  // 48: daemon.DaemonService.ListNetworks:input_type -> daemon.ListNetworksRequest
-	30,  // 49: daemon.DaemonService.SelectNetworks:input_type -> daemon.SelectNetworksRequest
-	30,  // 50: daemon.DaemonService.DeselectNetworks:input_type -> daemon.SelectNetworksRequest
-	4,   // 51: daemon.DaemonService.ForwardingRules:input_type -> daemon.EmptyRequest
-	37,  // 52: daemon.DaemonService.DebugBundle:input_type -> daemon.DebugBundleRequest
-	39,  // 53: daemon.DaemonService.GetLogLevel:input_type -> daemon.GetLogLevelRequest
-	41,  // 54: daemon.DaemonService.SetLogLevel:input_type -> daemon.SetLogLevelRequest
-	46,  // 55: daemon.DaemonService.ListStates:input_type -> daemon.ListStatesRequest
-	48,  // 56: daemon.DaemonService.CleanState:input_type -> daemon.CleanStateRequest
-	50,  // 57: daemon.DaemonService.DeleteState:input_type -> daemon.DeleteStateRequest
-	52,  // 58: daemon.DaemonService.SetSyncResponsePersistence:input_type -> daemon.SetSyncResponsePersistenceRequest
-	55,  // 59: daemon.DaemonService.TracePacket:input_type -> daemon.TracePacketRequest
-	109, // 60: daemon.DaemonService.StartCapture:input_type -> daemon.StartCaptureRequest
-	111, // 61: daemon.DaemonService.StartBundleCapture:input_type -> daemon.StartBundleCaptureRequest
-	113, // 62: daemon.DaemonService.StopBundleCapture:input_type -> daemon.StopBundleCaptureRequest
-	58,  // 63: daemon.DaemonService.SubscribeEvents:input_type -> daemon.SubscribeRequest
-	60,  // 64: daemon.DaemonService.GetEvents:input_type -> daemon.GetEventsRequest
-	43,  // 65: daemon.DaemonService.RegisterUILog:input_type -> daemon.RegisterUILogRequest
-	62,  // 66: daemon.DaemonService.SwitchProfile:input_type -> daemon.SwitchProfileRequest
-	64,  // 67: daemon.DaemonService.SetConfig:input_type -> daemon.SetConfigRequest
-	66,  // 68: daemon.DaemonService.AddProfile:input_type -> daemon.AddProfileRequest
-	68,  // 69: daemon.DaemonService.RenameProfile:input_type -> daemon.RenameProfileRequest
-	70,  // 70: daemon.DaemonService.RemoveProfile:input_type -> daemon.RemoveProfileRequest
-	72,  // 71: daemon.DaemonService.ClaimProfile:input_type -> daemon.ClaimProfileRequest
-	74,  // 72: daemon.DaemonService.ListProfiles:input_type -> daemon.ListProfilesRequest
-	77,  // 73: daemon.DaemonService.GetActiveProfile:input_type -> daemon.GetActiveProfileRequest
-	79,  // 74: daemon.DaemonService.Logout:input_type -> daemon.LogoutRequest
-	83,  // 75: daemon.DaemonService.GetFeatures:input_type -> daemon.GetFeaturesRequest
-	86,  // 76: daemon.DaemonService.TriggerUpdate:input_type -> daemon.TriggerUpdateRequest
-	88,  // 77: daemon.DaemonService.GetPeerSSHHostKey:input_type -> daemon.GetPeerSSHHostKeyRequest
-	90,  // 78: daemon.DaemonService.RequestJWTAuth:input_type -> daemon.RequestJWTAuthRequest
-	92,  // 79: daemon.DaemonService.WaitJWTToken:input_type -> daemon.WaitJWTTokenRequest
-	94,  // 80: daemon.DaemonService.RequestExtendAuthSession:input_type -> daemon.RequestExtendAuthSessionRequest
-	96,  // 81: daemon.DaemonService.WaitExtendAuthSession:input_type -> daemon.WaitExtendAuthSessionRequest
-	98,  // 82: daemon.DaemonService.DismissSessionWarning:input_type -> daemon.DismissSessionWarningRequest
-	100, // 83: daemon.DaemonService.StartCPUProfile:input_type -> daemon.StartCPUProfileRequest
-	102, // 84: daemon.DaemonService.StopCPUProfile:input_type -> daemon.StopCPUProfileRequest
-	104, // 85: daemon.DaemonService.GetInstallerResult:input_type -> daemon.InstallerResultRequest
-	106, // 86: daemon.DaemonService.ExposeService:input_type -> daemon.ExposeServiceRequest
-	115, // 87: daemon.DaemonService.RespondApproval:input_type -> daemon.RespondApprovalRequest
-	81,  // 88: daemon.DaemonService.WailsUIReady:input_type -> daemon.WailsUIReadyRequest
-	6,   // 89: daemon.DaemonService.Login:output_type -> daemon.LoginResponse
-	8,   // 90: daemon.DaemonService.WaitSSOLogin:output_type -> daemon.WaitSSOLoginResponse
-	10,  // 91: daemon.DaemonService.Up:output_type -> daemon.UpResponse
-	12,  // 92: daemon.DaemonService.Status:output_type -> daemon.StatusResponse
-	12,  // 93: daemon.DaemonService.SubscribeStatus:output_type -> daemon.StatusResponse
-	14,  // 94: daemon.DaemonService.Down:output_type -> daemon.DownResponse
-	16,  // 95: daemon.DaemonService.GetConfig:output_type -> daemon.GetConfigResponse
-	29,  // 96: daemon.DaemonService.ListNetworks:output_type -> daemon.ListNetworksResponse
-	31,  // 97: daemon.DaemonService.SelectNetworks:output_type -> daemon.SelectNetworksResponse
-	31,  // 98: daemon.DaemonService.DeselectNetworks:output_type -> daemon.SelectNetworksResponse
-	36,  // 99: daemon.DaemonService.ForwardingRules:output_type -> daemon.ForwardingRulesResponse
-	38,  // 100: daemon.DaemonService.DebugBundle:output_type -> daemon.DebugBundleResponse
-	40,  // 101: daemon.DaemonService.GetLogLevel:output_type -> daemon.GetLogLevelResponse
-	42,  // 102: daemon.DaemonService.SetLogLevel:output_type -> daemon.SetLogLevelResponse
-	47,  // 103: daemon.DaemonService.ListStates:output_type -> daemon.ListStatesResponse
-	49,  // 104: daemon.DaemonService.CleanState:output_type -> daemon.CleanStateResponse
-	51,  // 105: daemon.DaemonService.DeleteState:output_type -> daemon.DeleteStateResponse
-	53,  // 106: daemon.DaemonService.SetSyncResponsePersistence:output_type -> daemon.SetSyncResponsePersistenceResponse
-	57,  // 107: daemon.DaemonService.TracePacket:output_type -> daemon.TracePacketResponse
-	110, // 108: daemon.DaemonService.StartCapture:output_type -> daemon.CapturePacket
-	112, // 109: daemon.DaemonService.StartBundleCapture:output_type -> daemon.StartBundleCaptureResponse
-	114, // 110: daemon.DaemonService.StopBundleCapture:output_type -> daemon.StopBundleCaptureResponse
-	59,  // 111: daemon.DaemonService.SubscribeEvents:output_type -> daemon.SystemEvent
-	61,  // 112: daemon.DaemonService.GetEvents:output_type -> daemon.GetEventsResponse
-	44,  // 113: daemon.DaemonService.RegisterUILog:output_type -> daemon.RegisterUILogResponse
-	63,  // 114: daemon.DaemonService.SwitchProfile:output_type -> daemon.SwitchProfileResponse
-	65,  // 115: daemon.DaemonService.SetConfig:output_type -> daemon.SetConfigResponse
-	67,  // 116: daemon.DaemonService.AddProfile:output_type -> daemon.AddProfileResponse
-	69,  // 117: daemon.DaemonService.RenameProfile:output_type -> daemon.RenameProfileResponse
-	71,  // 118: daemon.DaemonService.RemoveProfile:output_type -> daemon.RemoveProfileResponse
-	73,  // 119: daemon.DaemonService.ClaimProfile:output_type -> daemon.ClaimProfileResponse
-	75,  // 120: daemon.DaemonService.ListProfiles:output_type -> daemon.ListProfilesResponse
-	78,  // 121: daemon.DaemonService.GetActiveProfile:output_type -> daemon.GetActiveProfileResponse
-	80,  // 122: daemon.DaemonService.Logout:output_type -> daemon.LogoutResponse
-	84,  // 123: daemon.DaemonService.GetFeatures:output_type -> daemon.GetFeaturesResponse
-	87,  // 124: daemon.DaemonService.TriggerUpdate:output_type -> daemon.TriggerUpdateResponse
-	89,  // 125: daemon.DaemonService.GetPeerSSHHostKey:output_type -> daemon.GetPeerSSHHostKeyResponse
-	91,  // 126: daemon.DaemonService.RequestJWTAuth:output_type -> daemon.RequestJWTAuthResponse
-	93,  // 127: daemon.DaemonService.WaitJWTToken:output_type -> daemon.WaitJWTTokenResponse
-	95,  // 128: daemon.DaemonService.RequestExtendAuthSession:output_type -> daemon.RequestExtendAuthSessionResponse
-	97,  // 129: daemon.DaemonService.WaitExtendAuthSession:output_type -> daemon.WaitExtendAuthSessionResponse
-	99,  // 130: daemon.DaemonService.DismissSessionWarning:output_type -> daemon.DismissSessionWarningResponse
-	101, // 131: daemon.DaemonService.StartCPUProfile:output_type -> daemon.StartCPUProfileResponse
-	103, // 132: daemon.DaemonService.StopCPUProfile:output_type -> daemon.StopCPUProfileResponse
-	105, // 133: daemon.DaemonService.GetInstallerResult:output_type -> daemon.InstallerResultResponse
-	107, // 134: daemon.DaemonService.ExposeService:output_type -> daemon.ExposeServiceEvent
-	116, // 135: daemon.DaemonService.RespondApproval:output_type -> daemon.RespondApprovalResponse
-	82,  // 136: daemon.DaemonService.WailsUIReady:output_type -> daemon.WailsUIReadyResponse
+	120, // 0: netbird.daemon.LoginRequest.dnsRouteInterval:type_name -> google.protobuf.Duration
+	27,  // 1: netbird.daemon.StatusResponse.fullStatus:type_name -> netbird.daemon.FullStatus
+	121, // 2: netbird.daemon.StatusResponse.sessionExpiresAt:type_name -> google.protobuf.Timestamp
+	121, // 3: netbird.daemon.PeerState.connStatusUpdate:type_name -> google.protobuf.Timestamp
+	121, // 4: netbird.daemon.PeerState.lastWireguardHandshake:type_name -> google.protobuf.Timestamp
+	120, // 5: netbird.daemon.PeerState.latency:type_name -> google.protobuf.Duration
+	23,  // 6: netbird.daemon.SSHServerState.sessions:type_name -> netbird.daemon.SSHSessionInfo
+	25,  // 7: netbird.daemon.VNCServerState.sessions:type_name -> netbird.daemon.VNCSessionInfo
+	20,  // 8: netbird.daemon.FullStatus.managementState:type_name -> netbird.daemon.ManagementState
+	19,  // 9: netbird.daemon.FullStatus.signalState:type_name -> netbird.daemon.SignalState
+	18,  // 10: netbird.daemon.FullStatus.localPeerState:type_name -> netbird.daemon.LocalPeerState
+	17,  // 11: netbird.daemon.FullStatus.peers:type_name -> netbird.daemon.PeerState
+	21,  // 12: netbird.daemon.FullStatus.relays:type_name -> netbird.daemon.RelayState
+	22,  // 13: netbird.daemon.FullStatus.dns_servers:type_name -> netbird.daemon.NSGroupState
+	59,  // 14: netbird.daemon.FullStatus.events:type_name -> netbird.daemon.SystemEvent
+	24,  // 15: netbird.daemon.FullStatus.sshServerState:type_name -> netbird.daemon.SSHServerState
+	26,  // 16: netbird.daemon.FullStatus.vncServerState:type_name -> netbird.daemon.VNCServerState
+	33,  // 17: netbird.daemon.ListNetworksResponse.routes:type_name -> netbird.daemon.Network
+	117, // 18: netbird.daemon.Network.resolvedIPs:type_name -> netbird.daemon.Network.ResolvedIPsEntry
+	118, // 19: netbird.daemon.PortInfo.range:type_name -> netbird.daemon.PortInfo.Range
+	34,  // 20: netbird.daemon.ForwardingRule.destinationPort:type_name -> netbird.daemon.PortInfo
+	34,  // 21: netbird.daemon.ForwardingRule.translatedPort:type_name -> netbird.daemon.PortInfo
+	35,  // 22: netbird.daemon.ForwardingRulesResponse.rules:type_name -> netbird.daemon.ForwardingRule
+	0,   // 23: netbird.daemon.GetLogLevelResponse.level:type_name -> netbird.daemon.LogLevel
+	0,   // 24: netbird.daemon.SetLogLevelRequest.level:type_name -> netbird.daemon.LogLevel
+	45,  // 25: netbird.daemon.ListStatesResponse.states:type_name -> netbird.daemon.State
+	54,  // 26: netbird.daemon.TracePacketRequest.tcp_flags:type_name -> netbird.daemon.TCPFlags
+	56,  // 27: netbird.daemon.TracePacketResponse.stages:type_name -> netbird.daemon.TraceStage
+	2,   // 28: netbird.daemon.SystemEvent.severity:type_name -> netbird.daemon.SystemEvent.Severity
+	3,   // 29: netbird.daemon.SystemEvent.category:type_name -> netbird.daemon.SystemEvent.Category
+	121, // 30: netbird.daemon.SystemEvent.timestamp:type_name -> google.protobuf.Timestamp
+	119, // 31: netbird.daemon.SystemEvent.metadata:type_name -> netbird.daemon.SystemEvent.MetadataEntry
+	59,  // 32: netbird.daemon.GetEventsResponse.events:type_name -> netbird.daemon.SystemEvent
+	120, // 33: netbird.daemon.SetConfigRequest.dnsRouteInterval:type_name -> google.protobuf.Duration
+	76,  // 34: netbird.daemon.ListProfilesResponse.profiles:type_name -> netbird.daemon.Profile
+	121, // 35: netbird.daemon.WaitExtendAuthSessionResponse.sessionExpiresAt:type_name -> google.protobuf.Timestamp
+	1,   // 36: netbird.daemon.ExposeServiceRequest.protocol:type_name -> netbird.daemon.ExposeProtocol
+	108, // 37: netbird.daemon.ExposeServiceEvent.ready:type_name -> netbird.daemon.ExposeServiceReady
+	120, // 38: netbird.daemon.StartCaptureRequest.duration:type_name -> google.protobuf.Duration
+	120, // 39: netbird.daemon.StartBundleCaptureRequest.timeout:type_name -> google.protobuf.Duration
+	32,  // 40: netbird.daemon.Network.ResolvedIPsEntry.value:type_name -> netbird.daemon.IPList
+	5,   // 41: netbird.daemon.DaemonService.Login:input_type -> netbird.daemon.LoginRequest
+	7,   // 42: netbird.daemon.DaemonService.WaitSSOLogin:input_type -> netbird.daemon.WaitSSOLoginRequest
+	9,   // 43: netbird.daemon.DaemonService.Up:input_type -> netbird.daemon.UpRequest
+	11,  // 44: netbird.daemon.DaemonService.Status:input_type -> netbird.daemon.StatusRequest
+	11,  // 45: netbird.daemon.DaemonService.SubscribeStatus:input_type -> netbird.daemon.StatusRequest
+	13,  // 46: netbird.daemon.DaemonService.Down:input_type -> netbird.daemon.DownRequest
+	15,  // 47: netbird.daemon.DaemonService.GetConfig:input_type -> netbird.daemon.GetConfigRequest
+	28,  // 48: netbird.daemon.DaemonService.ListNetworks:input_type -> netbird.daemon.ListNetworksRequest
+	30,  // 49: netbird.daemon.DaemonService.SelectNetworks:input_type -> netbird.daemon.SelectNetworksRequest
+	30,  // 50: netbird.daemon.DaemonService.DeselectNetworks:input_type -> netbird.daemon.SelectNetworksRequest
+	4,   // 51: netbird.daemon.DaemonService.ForwardingRules:input_type -> netbird.daemon.EmptyRequest
+	37,  // 52: netbird.daemon.DaemonService.DebugBundle:input_type -> netbird.daemon.DebugBundleRequest
+	39,  // 53: netbird.daemon.DaemonService.GetLogLevel:input_type -> netbird.daemon.GetLogLevelRequest
+	41,  // 54: netbird.daemon.DaemonService.SetLogLevel:input_type -> netbird.daemon.SetLogLevelRequest
+	46,  // 55: netbird.daemon.DaemonService.ListStates:input_type -> netbird.daemon.ListStatesRequest
+	48,  // 56: netbird.daemon.DaemonService.CleanState:input_type -> netbird.daemon.CleanStateRequest
+	50,  // 57: netbird.daemon.DaemonService.DeleteState:input_type -> netbird.daemon.DeleteStateRequest
+	52,  // 58: netbird.daemon.DaemonService.SetSyncResponsePersistence:input_type -> netbird.daemon.SetSyncResponsePersistenceRequest
+	55,  // 59: netbird.daemon.DaemonService.TracePacket:input_type -> netbird.daemon.TracePacketRequest
+	109, // 60: netbird.daemon.DaemonService.StartCapture:input_type -> netbird.daemon.StartCaptureRequest
+	111, // 61: netbird.daemon.DaemonService.StartBundleCapture:input_type -> netbird.daemon.StartBundleCaptureRequest
+	113, // 62: netbird.daemon.DaemonService.StopBundleCapture:input_type -> netbird.daemon.StopBundleCaptureRequest
+	58,  // 63: netbird.daemon.DaemonService.SubscribeEvents:input_type -> netbird.daemon.SubscribeRequest
+	60,  // 64: netbird.daemon.DaemonService.GetEvents:input_type -> netbird.daemon.GetEventsRequest
+	43,  // 65: netbird.daemon.DaemonService.RegisterUILog:input_type -> netbird.daemon.RegisterUILogRequest
+	62,  // 66: netbird.daemon.DaemonService.SwitchProfile:input_type -> netbird.daemon.SwitchProfileRequest
+	64,  // 67: netbird.daemon.DaemonService.SetConfig:input_type -> netbird.daemon.SetConfigRequest
+	66,  // 68: netbird.daemon.DaemonService.AddProfile:input_type -> netbird.daemon.AddProfileRequest
+	68,  // 69: netbird.daemon.DaemonService.RenameProfile:input_type -> netbird.daemon.RenameProfileRequest
+	70,  // 70: netbird.daemon.DaemonService.RemoveProfile:input_type -> netbird.daemon.RemoveProfileRequest
+	72,  // 71: netbird.daemon.DaemonService.ClaimProfile:input_type -> netbird.daemon.ClaimProfileRequest
+	74,  // 72: netbird.daemon.DaemonService.ListProfiles:input_type -> netbird.daemon.ListProfilesRequest
+	77,  // 73: netbird.daemon.DaemonService.GetActiveProfile:input_type -> netbird.daemon.GetActiveProfileRequest
+	79,  // 74: netbird.daemon.DaemonService.Logout:input_type -> netbird.daemon.LogoutRequest
+	83,  // 75: netbird.daemon.DaemonService.GetFeatures:input_type -> netbird.daemon.GetFeaturesRequest
+	86,  // 76: netbird.daemon.DaemonService.TriggerUpdate:input_type -> netbird.daemon.TriggerUpdateRequest
+	88,  // 77: netbird.daemon.DaemonService.GetPeerSSHHostKey:input_type -> netbird.daemon.GetPeerSSHHostKeyRequest
+	90,  // 78: netbird.daemon.DaemonService.RequestJWTAuth:input_type -> netbird.daemon.RequestJWTAuthRequest
+	92,  // 79: netbird.daemon.DaemonService.WaitJWTToken:input_type -> netbird.daemon.WaitJWTTokenRequest
+	94,  // 80: netbird.daemon.DaemonService.RequestExtendAuthSession:input_type -> netbird.daemon.RequestExtendAuthSessionRequest
+	96,  // 81: netbird.daemon.DaemonService.WaitExtendAuthSession:input_type -> netbird.daemon.WaitExtendAuthSessionRequest
+	98,  // 82: netbird.daemon.DaemonService.DismissSessionWarning:input_type -> netbird.daemon.DismissSessionWarningRequest
+	100, // 83: netbird.daemon.DaemonService.StartCPUProfile:input_type -> netbird.daemon.StartCPUProfileRequest
+	102, // 84: netbird.daemon.DaemonService.StopCPUProfile:input_type -> netbird.daemon.StopCPUProfileRequest
+	104, // 85: netbird.daemon.DaemonService.GetInstallerResult:input_type -> netbird.daemon.InstallerResultRequest
+	106, // 86: netbird.daemon.DaemonService.ExposeService:input_type -> netbird.daemon.ExposeServiceRequest
+	115, // 87: netbird.daemon.DaemonService.RespondApproval:input_type -> netbird.daemon.RespondApprovalRequest
+	81,  // 88: netbird.daemon.DaemonService.WailsUIReady:input_type -> netbird.daemon.WailsUIReadyRequest
+	6,   // 89: netbird.daemon.DaemonService.Login:output_type -> netbird.daemon.LoginResponse
+	8,   // 90: netbird.daemon.DaemonService.WaitSSOLogin:output_type -> netbird.daemon.WaitSSOLoginResponse
+	10,  // 91: netbird.daemon.DaemonService.Up:output_type -> netbird.daemon.UpResponse
+	12,  // 92: netbird.daemon.DaemonService.Status:output_type -> netbird.daemon.StatusResponse
+	12,  // 93: netbird.daemon.DaemonService.SubscribeStatus:output_type -> netbird.daemon.StatusResponse
+	14,  // 94: netbird.daemon.DaemonService.Down:output_type -> netbird.daemon.DownResponse
+	16,  // 95: netbird.daemon.DaemonService.GetConfig:output_type -> netbird.daemon.GetConfigResponse
+	29,  // 96: netbird.daemon.DaemonService.ListNetworks:output_type -> netbird.daemon.ListNetworksResponse
+	31,  // 97: netbird.daemon.DaemonService.SelectNetworks:output_type -> netbird.daemon.SelectNetworksResponse
+	31,  // 98: netbird.daemon.DaemonService.DeselectNetworks:output_type -> netbird.daemon.SelectNetworksResponse
+	36,  // 99: netbird.daemon.DaemonService.ForwardingRules:output_type -> netbird.daemon.ForwardingRulesResponse
+	38,  // 100: netbird.daemon.DaemonService.DebugBundle:output_type -> netbird.daemon.DebugBundleResponse
+	40,  // 101: netbird.daemon.DaemonService.GetLogLevel:output_type -> netbird.daemon.GetLogLevelResponse
+	42,  // 102: netbird.daemon.DaemonService.SetLogLevel:output_type -> netbird.daemon.SetLogLevelResponse
+	47,  // 103: netbird.daemon.DaemonService.ListStates:output_type -> netbird.daemon.ListStatesResponse
+	49,  // 104: netbird.daemon.DaemonService.CleanState:output_type -> netbird.daemon.CleanStateResponse
+	51,  // 105: netbird.daemon.DaemonService.DeleteState:output_type -> netbird.daemon.DeleteStateResponse
+	53,  // 106: netbird.daemon.DaemonService.SetSyncResponsePersistence:output_type -> netbird.daemon.SetSyncResponsePersistenceResponse
+	57,  // 107: netbird.daemon.DaemonService.TracePacket:output_type -> netbird.daemon.TracePacketResponse
+	110, // 108: netbird.daemon.DaemonService.StartCapture:output_type -> netbird.daemon.CapturePacket
+	112, // 109: netbird.daemon.DaemonService.StartBundleCapture:output_type -> netbird.daemon.StartBundleCaptureResponse
+	114, // 110: netbird.daemon.DaemonService.StopBundleCapture:output_type -> netbird.daemon.StopBundleCaptureResponse
+	59,  // 111: netbird.daemon.DaemonService.SubscribeEvents:output_type -> netbird.daemon.SystemEvent
+	61,  // 112: netbird.daemon.DaemonService.GetEvents:output_type -> netbird.daemon.GetEventsResponse
+	44,  // 113: netbird.daemon.DaemonService.RegisterUILog:output_type -> netbird.daemon.RegisterUILogResponse
+	63,  // 114: netbird.daemon.DaemonService.SwitchProfile:output_type -> netbird.daemon.SwitchProfileResponse
+	65,  // 115: netbird.daemon.DaemonService.SetConfig:output_type -> netbird.daemon.SetConfigResponse
+	67,  // 116: netbird.daemon.DaemonService.AddProfile:output_type -> netbird.daemon.AddProfileResponse
+	69,  // 117: netbird.daemon.DaemonService.RenameProfile:output_type -> netbird.daemon.RenameProfileResponse
+	71,  // 118: netbird.daemon.DaemonService.RemoveProfile:output_type -> netbird.daemon.RemoveProfileResponse
+	73,  // 119: netbird.daemon.DaemonService.ClaimProfile:output_type -> netbird.daemon.ClaimProfileResponse
+	75,  // 120: netbird.daemon.DaemonService.ListProfiles:output_type -> netbird.daemon.ListProfilesResponse
+	78,  // 121: netbird.daemon.DaemonService.GetActiveProfile:output_type -> netbird.daemon.GetActiveProfileResponse
+	80,  // 122: netbird.daemon.DaemonService.Logout:output_type -> netbird.daemon.LogoutResponse
+	84,  // 123: netbird.daemon.DaemonService.GetFeatures:output_type -> netbird.daemon.GetFeaturesResponse
+	87,  // 124: netbird.daemon.DaemonService.TriggerUpdate:output_type -> netbird.daemon.TriggerUpdateResponse
+	89,  // 125: netbird.daemon.DaemonService.GetPeerSSHHostKey:output_type -> netbird.daemon.GetPeerSSHHostKeyResponse
+	91,  // 126: netbird.daemon.DaemonService.RequestJWTAuth:output_type -> netbird.daemon.RequestJWTAuthResponse
+	93,  // 127: netbird.daemon.DaemonService.WaitJWTToken:output_type -> netbird.daemon.WaitJWTTokenResponse
+	95,  // 128: netbird.daemon.DaemonService.RequestExtendAuthSession:output_type -> netbird.daemon.RequestExtendAuthSessionResponse
+	97,  // 129: netbird.daemon.DaemonService.WaitExtendAuthSession:output_type -> netbird.daemon.WaitExtendAuthSessionResponse
+	99,  // 130: netbird.daemon.DaemonService.DismissSessionWarning:output_type -> netbird.daemon.DismissSessionWarningResponse
+	101, // 131: netbird.daemon.DaemonService.StartCPUProfile:output_type -> netbird.daemon.StartCPUProfileResponse
+	103, // 132: netbird.daemon.DaemonService.StopCPUProfile:output_type -> netbird.daemon.StopCPUProfileResponse
+	105, // 133: netbird.daemon.DaemonService.GetInstallerResult:output_type -> netbird.daemon.InstallerResultResponse
+	107, // 134: netbird.daemon.DaemonService.ExposeService:output_type -> netbird.daemon.ExposeServiceEvent
+	116, // 135: netbird.daemon.DaemonService.RespondApproval:output_type -> netbird.daemon.RespondApprovalResponse
+	82,  // 136: netbird.daemon.DaemonService.WailsUIReady:output_type -> netbird.daemon.WailsUIReadyResponse
 	89,  // [89:137] is the sub-list for method output_type
 	41,  // [41:89] is the sub-list for method input_type
 	41,  // [41:41] is the sub-list for extension type_name

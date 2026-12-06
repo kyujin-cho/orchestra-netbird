@@ -190,7 +190,7 @@ run_tcp_test() {
 
   echo "==> Validating TCP JSON socket on 127.0.0.1:${port}"
   run_netbird_container "${container}" "tcp://0.0.0.0:8080" -p "127.0.0.1:${port}:8080"
-  wait_for_http_status "${container}" "http://127.0.0.1:${port}/daemon.DaemonService/Status"
+  wait_for_http_status "${container}" "http://127.0.0.1:${port}/netbird.daemon.DaemonService/Status"
 }
 
 run_unix_test() {
@@ -202,7 +202,7 @@ run_unix_test() {
 
   echo "==> Validating Unix JSON socket at ${sock_path}"
   run_netbird_container "${container}" "unix:///sock/netbird-http.sock" -v "${sock_dir}:/sock"
-  wait_for_http_status "${container}" --unix-socket "${sock_path}" "http://unix/daemon.DaemonService/Status"
+  wait_for_http_status "${container}" --unix-socket "${sock_path}" "http://unix/netbird.daemon.DaemonService/Status"
 }
 
 build_image
