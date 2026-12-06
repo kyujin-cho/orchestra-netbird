@@ -933,6 +933,25 @@ func haMapRouteCount(hm route.HAMap) int {
 	return total
 }
 
+// upstreamNeedsTunnel reports whether an upstream must be reached through the
+// tunnel: it lies inside the overlay network or a concrete prefix of a selected
+// client route covers it. Only a concrete prefix match counts: dialing through
+// the tunnel for an upstream we can't prove is routed would break public
+// resolvers.
+func upstreamNeedsTunnel(addr wgaddr.Address, selectedRoutes func() route.HAMap, upstreamIP netip.Addr) bool {
+	if !upstreamIP.IsValid() {
+		return false
+	}
+	if addr.Network.Contains(upstreamIP) || addr.IPv6Net.Contains(upstreamIP) {
+		return true
+	}
+	if selectedRoutes == nil {
+		return false
+	}
+	routed, _ := haMapContains(selectedRoutes(), upstreamIP)
+	return routed
+}
+
 // haMapContains checks whether ip is covered by any concrete prefix in
 // the HA map. haveDynamic is reported separately: dynamic (domain-based)
 // routes carry a placeholder Network that can't be prefix-checked, so we

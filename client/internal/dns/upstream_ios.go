@@ -62,18 +62,17 @@ func (u *upstreamResolverIOS) exchange(ctx context.Context, upstream string, r *
 	} else {
 		upstreamIP = upstreamIP.Unmap()
 	}
-	addr := u.wgIface.Address()
-	var routed bool
-	if u.selectedRoutes != nil {
-		// Only a concrete prefix match binds to the tunnel: dialing
-		// through a private client for an upstream we can't prove is
-		// routed would break public resolvers.
-		routed, _ = haMapContains(u.selectedRoutes(), upstreamIP)
-	}
-	needsPrivate := addr.Network.Contains(upstreamIP) ||
-		addr.IPv6Net.Contains(upstreamIP) ||
-		routed
+	needsPrivate := upstreamNeedsTunnel(u.wgIface.Address(), u.selectedRoutes, upstreamIP)
 	if needsPrivate {
+		// In netstack mode (client/embed) there is no utun to bind to:
+		// dial through the userspace network stack instead.
+		if nsNet := u.wgIface.GetNet(); nsNet != nil {
+			log.Debugf("using netstack to query %s via upstream %s", r.Question[0].Name, upstream)
+			start := time.Now()
+			reply, err := ExchangeWithNetstack(ctx, nsNet, r, upstream)
+			return reply, time.Since(start), err
+		}
+
 		log.Debugf("using private client to query %s via upstream %s", r.Question[0].Name, upstream)
 		client, err = GetClientPrivate(u.wgIface, upstreamIP, timeout)
 		if err != nil {
