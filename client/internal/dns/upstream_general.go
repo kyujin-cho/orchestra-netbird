@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/miekg/dns"
+	log "github.com/sirupsen/logrus"
 
 	"github.com/netbirdio/netbird/client/iface/wgbackend"
 	"github.com/netbirdio/netbird/client/internal/peer"
@@ -17,7 +18,8 @@ import (
 
 type upstreamResolver struct {
 	*upstreamResolverBase
-	nsNet *wgbackend.NetstackNet
+	wgIface WGIface
+	nsNet   *wgbackend.NetstackNet
 }
 
 func newUpstreamResolver(
@@ -30,6 +32,7 @@ func newUpstreamResolver(
 	upstreamResolverBase := newUpstreamResolverBase(ctx, statusRecorder, d)
 	nonIOS := &upstreamResolver{
 		upstreamResolverBase: upstreamResolverBase,
+		wgIface:              wgIface,
 		nsNet:                wgIface.GetNet(),
 	}
 	upstreamResolverBase.upstreamClient = nonIOS
@@ -37,11 +40,10 @@ func newUpstreamResolver(
 }
 
 func (u *upstreamResolver) exchange(ctx context.Context, upstream string, r *dns.Msg) (rm *dns.Msg, t time.Duration, err error) {
-	// TODO: Check if upstream DNS server is routed through a peer before using netstack.
-	// Similar to iOS logic, we should determine if the DNS server is reachable directly
-	// or needs to go through the tunnel, and only use netstack when necessary.
-	// For now, only use netstack on JS platform where direct access is not possible.
-	if u.nsNet != nil && runtime.GOOS == "js" {
+	// In netstack mode, overlay and routed upstreams are only reachable
+	// through the userspace network stack; on JS everything goes through it.
+	if u.nsNet != nil && (runtime.GOOS == "js" || u.needsTunnel(upstream)) {
+		log.Tracef("using netstack to query %s via upstream %s", r.Question[0].Name, upstream)
 		start := time.Now()
 		reply, err := ExchangeWithNetstack(ctx, u.nsNet, r, upstream)
 		return reply, time.Since(start), err
@@ -51,6 +53,16 @@ func (u *upstreamResolver) exchange(ctx context.Context, upstream string, r *dns
 		Timeout: ClientTimeout,
 	}
 	return ExchangeWithFallback(ctx, client, r, upstream)
+}
+
+// needsTunnel reports whether upstream lies in the overlay network or behind a
+// selected client route, so it must be dialled through the tunnel.
+func (u *upstreamResolver) needsTunnel(upstream string) bool {
+	addrPort, err := netip.ParseAddrPort(upstream)
+	if err != nil {
+		return false
+	}
+	return upstreamNeedsTunnel(u.wgIface.Address(), u.selectedRoutes, addrPort.Addr().Unmap())
 }
 
 func GetClientPrivate(_ privateClientIface, _ netip.Addr, dialTimeout time.Duration) (*dns.Client, error) {
