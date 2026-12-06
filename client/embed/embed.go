@@ -46,6 +46,8 @@ type PeerConnStatus = peer.ConnStatus
 // Client manages a netbird embedded client instance.
 type Client struct {
 	deviceName string
+	osName     string
+	osVersion  string
 	config     *profilemanager.Config
 	mu         sync.Mutex
 	cancel     context.CancelFunc
@@ -71,6 +73,16 @@ type Client struct {
 type Options struct {
 	// DeviceName is this peer's name in the network
 	DeviceName string
+	// OSName and OSVersion are the operating system name and version reported
+	// to management (PeerSystemMeta OS/Kernel and OSVersion/KernelVersion),
+	// e.g. "iOS" and "26.1". Management's OS version posture check parses
+	// OSVersion, so it must be a plain dotted version. Only platforms that
+	// cannot detect these themselves read them: iOS, where an embedder must set
+	// them (from UIDevice), because otherwise the placeholders "sysName" and
+	// "swVersion" are reported and every OS version posture check fails. Other
+	// platforms ignore them. Empty values leave the default untouched.
+	OSName    string
+	OSVersion string
 	// SetupKey is used for authentication
 	SetupKey string
 	// JWTToken is used for JWT-based authentication
@@ -277,6 +289,8 @@ func New(opts Options) (*Client, error) {
 
 	return &Client{
 		deviceName: opts.DeviceName,
+		osName:     opts.OSName,
+		osVersion:  opts.OSVersion,
 		setupKey:   opts.SetupKey,
 		jwtToken:   opts.JWTToken,
 		config:     config,
@@ -303,8 +317,7 @@ func (c *Client) Start(startCtx context.Context) error {
 		}
 	}()
 
-	// nolint:staticcheck
-	ctx = context.WithValue(ctx, system.DeviceNameCtxKey, c.deviceName)
+	ctx = c.withSystemIdentity(ctx)
 
 	// Wake SubscribeStatus subscribers on every connect-loop state change,
 	// NeedsLogin in particular, which touches no recorder field.
@@ -361,6 +374,22 @@ func (c *Client) Start(startCtx context.Context) error {
 	c.cancel = cancel
 
 	return nil
+}
+
+// withSystemIdentity attaches the identity this client reports to management
+// to ctx, where system.GetInfo reads it.
+func (c *Client) withSystemIdentity(ctx context.Context) context.Context {
+	// nolint:staticcheck
+	ctx = context.WithValue(ctx, system.DeviceNameCtxKey, c.deviceName)
+	if c.osName != "" {
+		// nolint:staticcheck
+		ctx = context.WithValue(ctx, system.OsNameCtxKey, c.osName)
+	}
+	if c.osVersion != "" {
+		// nolint:staticcheck
+		ctx = context.WithValue(ctx, system.OsVersionCtxKey, c.osVersion)
+	}
+	return ctx
 }
 
 // setLoginRequired records whether management rejected the latest login and

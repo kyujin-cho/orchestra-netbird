@@ -151,7 +151,7 @@ func (c *Client) ExtendAuthSession(ctx context.Context, jwtToken string) error {
 
 	done := make(chan error, 1)
 	go func() {
-		_, err := engine.ExtendAuthSession(ctx, jwtToken)
+		_, err := engine.ExtendAuthSession(c.withSystemIdentity(ctx), jwtToken)
 		done <- err
 	}()
 	select {

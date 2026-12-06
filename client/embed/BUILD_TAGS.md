@@ -1,4 +1,4 @@
-# Footprint build tags for `client/embed`
+# Footprint build tags and version stamp for `client/embed`
 
 These opt-in build tags drop client features that an embedded client, such as
 one running inside an iOS Network Extension, does not need. They follow
@@ -47,3 +47,79 @@ GOOS=ios GOARCH=arm64 CGO_ENABLED=1 go list -deps -tags "<tags>" ./client/embed 
 ```
 
 This should print nothing.
+
+## Version stamp and reported identity
+
+On every login and meta sync the client sends `PeerSystemMeta` to management.
+The dashboard shows it, and posture checks evaluate it.
+
+| Field | Source | Notes |
+|---|---|---|
+| `goOS` | Go runtime | `ios` under `GOOS=ios`. Management's OS version check switches on it. |
+| `OS`, `kernel` | `Options.OSName` on iOS, detected elsewhere | Without it iOS reports the placeholder `sysName`. |
+| `OSVersion`, `kernelVersion` | `Options.OSVersion` on iOS, detected elsewhere | Without it iOS reports the placeholder `swVersion`. |
+| `netbirdVersion` | `version.version`, set with `-ldflags` | `development` unless stamped (see below). |
+| `uiVersion` | gRPC `user-agent` starting with `netbird` | Empty: the embed client sets no user agent and must not claim a NetBird UI. |
+| `hostname` | `Options.DeviceName` | Use a name that identifies the embedder, such as `<user>-iphone-orchestra`. |
+
+### OS name and version on iOS
+
+Go can't detect the iOS name and version, so an embedder on iOS must pass them,
+for example from `UIDevice.current.systemName` and `systemVersion`:
+
+```go
+client, err := embed.New(embed.Options{
+	DeviceName: "alice-iphone-orchestra",
+	OSName:     "iOS",
+	OSVersion:  "26.1",
+	// ...
+})
+```
+
+`OSVersion` must be a plain dotted version: management parses it with
+`hashicorp/go-version` for the OS version posture check. A check with no iOS
+entry fails every iOS peer. Without these options iOS reports `sysName` and
+`swVersion`, which fail any OS version check. Other platforms detect the values
+themselves and ignore the options.
+
+### Stamping the version
+
+An unstamped build reports `development`. That isn't a version, so
+`version.MeetsMinVersion` returns an error and management's NB version posture
+check fails whatever the minimum is.
+
+Orchestra builds stamp the NetBird release the fork is based on, with a suffix
+that marks the fork. The default build stays unstamped; only orchestra builds
+pass this flag:
+
+```sh
+go build -ldflags "-X github.com/netbirdio/netbird/version.version=0.84.1-orchestra" ...
+```
+
+Management cuts everything after the first `-` before comparing, so
+`0.84.1-orchestra` is checked as `0.84.1`. It passes a minimum of `0.84.1` or
+lower and fails `0.84.2` or `0.85.0`. `version/fork_version_test.go` pins this
+down.
+
+**Rebase obligation:** the number must be the NetBird release the fork is based
+on. If a network raises its NB version minimum above it, rebase the fork onto
+that NetBird release and raise the stamp with it. Stamping a higher number
+without the rebase would misreport the engine.
+
+### Tests
+
+- `client/system/info_ios_test.go` (iOS only): `GetInfo` reports `goOS=ios` and
+  the OS name and version from the context, and the placeholders without them.
+- `client/embed/identity_test.go`: logs in to an in-process management server,
+  reads the peer's stored meta back and runs management's `NBVersionCheck` and,
+  on iOS, `OSVersionCheck` against it. `TestClientPostureGatedPolicy` gates a
+  policy on those posture checks, checks that the client sees the destination
+  peer, and checks that it loses the peer once the NB version minimum is raised
+  above the fork's base. It needs the version stamp and skips without it:
+
+```sh
+go test -ldflags "-X github.com/netbirdio/netbird/version.version=0.84.1-orchestra" \
+  -run 'TestClientReportedIdentity|TestClientPostureGatedPolicy' ./client/embed
+```
+
+Run the same tests on the iOS simulator to cover the OS fields.

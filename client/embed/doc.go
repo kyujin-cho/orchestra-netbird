@@ -6,6 +6,11 @@
 // the netstack SOCKS5 proxy and Rosenpass). See BUILD_TAGS.md in this
 // directory.
 //
+// On iOS, set Options.OSName and Options.OSVersion, or management sees
+// placeholder OS values that fail OS version posture checks. Builds that must
+// pass NB version posture checks stamp the version with -ldflags; BUILD_TAGS.md
+// describes both.
+//
 // A running client can be observed without network probes: SubscribeStatus
 // delivers coalesced change ticks, after which CachedStatus, AuthState,
 // NetworkMapRevision and LatestNetworkMap (the engine's decoded network map)
