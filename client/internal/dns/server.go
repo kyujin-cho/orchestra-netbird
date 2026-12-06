@@ -481,6 +481,11 @@ func (s *DefaultServer) DnsIP() netip.Addr {
 	return s.service.RuntimeIP()
 }
 
+// DnsPort returns the port the DNS service answers on, paired with DnsIP.
+func (s *DefaultServer) DnsPort() int {
+	return s.service.RuntimePort()
+}
+
 // SetFirewall sets the firewall used for DNS port DNAT rules.
 // This must be called before Initialize when using the listener-based service,
 // because the firewall is typically not available at construction time.

@@ -646,12 +646,31 @@ func TestEngine_UpdateNetworkMap(t *testing.T) {
 		expectedSerial: 5,
 	}
 
+	_, _, _, ok := engine.LatestNetworkMap()
+	require.False(t, ok, "no network map before the first update")
+	dnsAddr, ok := engine.DNSAddress()
+	require.True(t, ok)
+	require.Equal(t, netip.MustParseAddrPort("100.10.254.255:53"), dnsAddr, "the DNS server's address on the default port")
+
 	for _, c := range []testCase{case1, case2, case3, case4, case5, case6} {
 		t.Run(c.name, func(t *testing.T) {
+			_, _, prevRevision, _ := engine.LatestNetworkMap()
 			err = engine.updateNetworkMap(c.networkMap)
 			if err != nil {
 				t.Fatal(err)
 				return
+			}
+
+			// An outdated map is ignored and must not replace the latest one.
+			latest, latestSerial, revision, ok := engine.LatestNetworkMap()
+			require.True(t, ok)
+			require.Equal(t, c.expectedSerial, latestSerial)
+			require.Equal(t, c.expectedSerial, latest.GetSerial())
+			if c.networkMap.GetSerial() < c.expectedSerial {
+				require.Equal(t, prevRevision, revision, "an ignored map must not bump the revision")
+			} else {
+				require.Same(t, c.networkMap, latest)
+				require.Greater(t, revision, prevRevision)
 			}
 
 			if len(engine.peerStore.PeersPubKey()) != c.expectedLen {
