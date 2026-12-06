@@ -1,3 +1,5 @@
+//go:build !nb_omit_socks5
+
 package netstack
 
 import (
