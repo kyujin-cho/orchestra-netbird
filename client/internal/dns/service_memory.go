@@ -7,12 +7,12 @@ import (
 	"sync"
 
 	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
 	"github.com/miekg/dns"
 	log "github.com/sirupsen/logrus"
 
 	"github.com/netbirdio/netbird/client/iface"
 	nbnet "github.com/netbirdio/netbird/client/net"
+	"github.com/netbirdio/netbird/util/packet/layers"
 )
 
 type ServiceViaMemory struct {
@@ -112,9 +112,9 @@ func (s *ServiceViaMemory) filterDNSTraffic() error {
 		}
 	}
 
-	firstLayerDecoder := layers.LayerTypeIPv4
+	firstLayerDecoder := layers.IPv4Decoder
 	if s.wgInterface.Address().IP.Is6() {
-		firstLayerDecoder = layers.LayerTypeIPv6
+		firstLayerDecoder = layers.IPv6Decoder
 	}
 
 	hook := func(packetData []byte) bool {

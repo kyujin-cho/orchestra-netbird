@@ -15,11 +15,12 @@ unchanged.
 | `nb_omit_tpm` | `client/internal/certproof/store_tss2.go` | `client/internal/tpm`, `google/go-tpm` | Loading a `TSS2 PRIVATE KEY` certificate key fails with an error. |
 | `nb_omit_socks5` | `client/iface/netstack/proxy.go` | `things-go/go-socks5` | `netstack.NewSocks5` returns an error, so a netstack device created without `NB_NETSTACK_SKIP_PROXY=true` fails. `client/embed` always sets that variable. |
 | `nb_omit_rosenpass` | `client/internal/rosenpass/{manager,netbird_handler}.go` | `cunicu.li/go-rosenpass`, `cloudflare/circl` (the cunicu fork) | `rosenpass.NewManager` returns an error, so `Options.EnableRosenpass` makes engine start fail. The client never quietly runs without the post-quantum key exchange. |
+| `nb_omit_gopacket` | Nothing. `util/packet/layers` switches from aliases of `google/gopacket/layers` to its own IPv4, IPv6, TCP, UDP, ICMPv4, ICMPv6 and Ethernet layers. | `google/gopacket/layers` (about 7.5 MB of tables written in `init()`). `google/gopacket` itself stays. | Not applicable: the userspace firewall, conntrack and the in-memory DNS service behave the same. See below. |
 
 Build the embed client with all of them:
 
 ```sh
-go build -tags "nb_omit_acme nb_omit_vnc nb_omit_ssh nb_omit_capture nb_omit_metrics nb_omit_tpm nb_omit_socks5 nb_omit_rosenpass" ./client/embed
+go build -tags "nb_omit_acme nb_omit_vnc nb_omit_ssh nb_omit_capture nb_omit_metrics nb_omit_tpm nb_omit_socks5 nb_omit_rosenpass nb_omit_gopacket" ./client/embed
 ```
 
 ## Scope and caveats
@@ -28,8 +29,10 @@ go build -tags "nb_omit_acme nb_omit_vnc nb_omit_ssh nb_omit_capture nb_omit_met
   so the `netbird` CLI in `./client`) reads SSH and VNC session status and the
   Prometheus registry, and doesn't build with `nb_omit_ssh`, `nb_omit_vnc` or
   `nb_omit_metrics`.
-- `google/gopacket/layers` stays: `uspfilter`, `conntrack` and
-  `client/internal/dns` still import it.
+- `nb_omit_gopacket` is not limited to `client/embed`: the daemon builds and
+  works with it too. Other `google/gopacket/layers` importers outside the embed
+  graph (`util/capture`, the Linux-only `wgproxy` and `sharedsock` code) keep
+  using it.
 - On darwin, `ebitengine/purego` stays because `certproof`, `ipcauth` and
   `gopsutil` also import it. It isn't linked on iOS.
 - `go mod tidy` loads packages for every build tag, so a module that depends on
@@ -43,10 +46,58 @@ go build -tags "nb_omit_acme nb_omit_vnc nb_omit_ssh nb_omit_capture nb_omit_met
 
 ```sh
 GOOS=ios GOARCH=arm64 CGO_ENABLED=1 go list -deps -tags "<tags>" ./client/embed \
-  | grep -E 'aws-sdk|smithy|certmagic|client/vnc|client/ssh/server|gliderlabs|sftp|creack/pty|prometheus|go-tpm|go-socks5|go-rosenpass|circl'
+  | grep -E 'aws-sdk|smithy|certmagic|client/vnc|client/ssh/server|gliderlabs|sftp|creack/pty|prometheus|go-tpm|go-socks5|go-rosenpass|circl|gopacket/layers'
 ```
 
 This should print nothing.
+
+## `nb_omit_gopacket`
+
+`google/gopacket/layers` fills its `EthernetTypeMetadata` and
+`PPPTypeMetadata` (65,536 entries each), the matching error decoder tables and
+the TCP and UDP port tables in `init()`: about 7.45 MB of BSS, plus 466 KB of
+init heap. Those pages count towards `phys_footprint` before the client is even
+created, and they hold pointers, so the GC scans them on every cycle. The
+maintained fork `github.com/gopacket/gopacket` leaves most of the table
+untouched at init, but the first GC cycle faults it in all the same (measured
+on darwin: +0.8 MB at idle, +5.5 to 6.7 MB once a GC has run).
+
+The userspace firewall (`client/firewall/uspfilter`, its `conntrack` package)
+and the in-memory DNS service (`client/internal/dns`) import
+`util/packet/layers` instead. Without the tag it aliases every type, constant
+and function they use to `google/gopacket/layers`, so default builds are
+unchanged. With the tag it uses decoding and serialization code adapted from
+gopacket v1.1.19 (BSD-3, see `util/packet/layers/LICENSE.gopacket`) and nothing
+fills a table at init. `gopacket.DecodingLayerParser`, `gopacket.NewPacket` and
+the serialize buffer still come from `google/gopacket`. The differences,
+none of which the callers depend on, are listed in the package documentation:
+layer types aren't registered with gopacket (`LayerType.String()` prints the
+number), no application layer is detected by port, ports format without IANA
+names, and IPv6 hop-by-hop headers and jumbograms can't be serialized.
+
+Measured on darwin/arm64 with a program that links `client/embed` with all the
+tags above (`/usr/bin/time -l`, peak memory footprint, three runs each):
+
+| | idle | after two GC cycles |
+|---|---|---|
+| without `nb_omit_gopacket` | 16.9 to 17.5 MB | 21.2 to 21.7 MB |
+| with `nb_omit_gopacket` | 9.4 to 9.6 MB | 12.6 to 13.8 MB |
+
+The stripped binary is 1.4 MB smaller, and the init heap is 465 KB smaller.
+
+`util/packet/layers/parity_test.go` (built only with the tag) compares both
+implementations: the firewall's `DecodingLayerParser` setup, direct transport
+decoding and `gopacket.NewPacket` over about 57,000 generated and mutated
+packets and 200,000 random ones, serialization of the packet tracer's and the
+DNS service's packets, and the `String()` output of every ICMP type and code.
+`FuzzDecodeParity` keeps fuzzing the decoders against each other:
+
+```sh
+go test -tags nb_omit_gopacket -run '^$' -fuzz FuzzDecodeParity -fuzztime 2m ./util/packet/layers
+```
+
+The `uspfilter`, `conntrack` and `client/internal/dns` tests pass with and
+without the tag.
 
 ## Version stamp and reported identity
 
