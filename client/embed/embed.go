@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"sync"
+	"sync/atomic"
 
 	"github.com/sirupsen/logrus"
 
@@ -52,6 +53,15 @@ type Client struct {
 	jwtToken   string
 	connect    *internal.ConnectClient
 	recorder   *peer.Status
+	// running mirrors connect for the accessors that must not wait on mu,
+	// which Start holds until the engine is up (see accessors.go).
+	running atomic.Pointer[internal.ConnectClient]
+	// stateCtx carries the connect-loop state (Connecting, NeedsLogin, ...)
+	// of the latest Start.
+	stateCtx atomic.Pointer[context.Context]
+	// loginRequired is set when the latest Start failed because management
+	// rejected the login.
+	loginRequired atomic.Bool
 	// inMemoryState is set when no StatePath was given in netstack mode,
 	// where the client changes nothing on the host that needs restoring.
 	inMemoryState bool
@@ -296,15 +306,22 @@ func (c *Client) Start(startCtx context.Context) error {
 	// nolint:staticcheck
 	ctx = context.WithValue(ctx, system.DeviceNameCtxKey, c.deviceName)
 
+	// Wake SubscribeStatus subscribers on every connect-loop state change,
+	// NeedsLogin in particular, which touches no recorder field.
+	internal.CtxGetState(ctx).SetOnChange(c.recorder.NotifyStateChange)
+	c.stateCtx.Store(&ctx)
+
 	authClient, err := auth.NewAuth(ctx, c.config.PrivateKey, c.config.ManagementURL, c.config)
 	if err != nil {
 		return fmt.Errorf("create auth client: %w", err)
 	}
 	defer authClient.Close()
 
-	if err, _ := authClient.Login(ctx, c.setupKey, c.jwtToken); err != nil {
+	if err, isAuthErr := authClient.Login(ctx, c.setupKey, c.jwtToken); err != nil {
+		c.setLoginRequired(isAuthErr)
 		return fmt.Errorf("login: %w", err)
 	}
+	c.setLoginRequired(false)
 	var connectOpts []internal.ConnectClientOption
 	if c.inMemoryState {
 		connectOpts = append(connectOpts, internal.WithInMemoryState())
@@ -340,9 +357,18 @@ func (c *Client) Start(startCtx context.Context) error {
 	}
 
 	c.connect = client
+	c.running.Store(client)
 	c.cancel = cancel
 
 	return nil
+}
+
+// setLoginRequired records whether management rejected the latest login and
+// wakes status subscribers when that changes.
+func (c *Client) setLoginRequired(required bool) {
+	if c.loginRequired.Swap(required) != required {
+		c.recorder.NotifyStateChange()
+	}
 }
 
 // Stop gracefully stops the client.
@@ -362,6 +388,7 @@ func (c *Client) Stop(ctx context.Context) error {
 
 	done := make(chan error, 1)
 	connect := c.connect
+	c.running.Store(nil)
 	go func() {
 		done <- connect.Stop()
 	}()

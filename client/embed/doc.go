@@ -5,6 +5,15 @@
 // need (server-side ACME, VNC and SSH servers, packet capture, metrics, TPM,
 // the netstack SOCKS5 proxy and Rosenpass). See BUILD_TAGS.md in this
 // directory.
+//
+// A running client can be observed without network probes: SubscribeStatus
+// delivers coalesced change ticks, after which CachedStatus, AuthState,
+// NetworkMapRevision and LatestNetworkMap (the engine's decoded network map)
+// read the current state. Status, by contrast, runs health probes on every
+// call. DNSAddress returns NetBird's in-tunnel resolver, and Routes,
+// SelectExitNode and DeselectAllExitNodes control route and exit-node
+// selection; without DeselectAllExitNodes, an exit node management marks for
+// auto-apply is used.
 package embed
 
 // Basic Usage:

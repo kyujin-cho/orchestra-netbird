@@ -263,6 +263,11 @@ type Engine struct {
 	// peers. Guarded by syncMsgMux.
 	latestComponents *types.NetworkMapComponents
 
+	// latestNetworkMap is the most recently applied, already-decoded network
+	// map (from either a legacy NetworkMap or a NetworkMapEnvelope sync). It
+	// is written with syncMsgMux held and read lock-free by LatestNetworkMap.
+	latestNetworkMap atomic.Pointer[networkMapSnapshot]
+
 	networkMonitor *networkmonitor.NetworkMonitor
 
 	sshServer      sshServer
@@ -1725,6 +1730,7 @@ func (e *Engine) updateNetworkMap(networkMap *mgmProto.NetworkMap) error {
 	done()
 
 	e.networkSerial = serial
+	e.storeLatestNetworkMap(networkMap, serial)
 
 	return nil
 }

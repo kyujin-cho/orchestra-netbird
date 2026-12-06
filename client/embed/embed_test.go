@@ -151,6 +151,15 @@ func startBlackholeSignal(t *testing.T) string {
 
 func startManagement(t *testing.T, signalAddr string) string {
 	t.Helper()
+	addr, _ := startManagementWithManager(t, signalAddr)
+	return addr
+}
+
+// startManagementWithManager starts an in-process management server and also
+// returns its account manager, so tests can change the account (groups,
+// policies, routes) while clients are connected.
+func startManagementWithManager(t *testing.T, signalAddr string) (string, *mgmt.DefaultAccountManager) {
+	t.Helper()
 
 	cfg := &config.Config{
 		Stuns:      []*config.Host{},
@@ -226,7 +235,7 @@ func startManagement(t *testing.T, signalAddr string) string {
 	}()
 	t.Cleanup(s.Stop)
 
-	return lis.Addr().String()
+	return lis.Addr().String(), accountManager
 }
 
 // testStoreSQLPath locates client/testdata/store.sql from this source file
