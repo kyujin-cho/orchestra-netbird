@@ -4,7 +4,7 @@ import (
 	"github.com/netbirdio/netbird/client/proto"
 )
 
-const servicePath = "/daemon.DaemonService/"
+const servicePath = "/netbird.daemon.DaemonService/"
 
 // Request is what a rule decides on: the authorization plus the state and the
 // message, which only the gate needs.

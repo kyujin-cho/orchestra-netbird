@@ -53,6 +53,11 @@ func TestMethodPoliciesCoverService(t *testing.T) {
 	}
 }
 
+// servicePath must follow the proto package, or no policy key can match.
+func TestServicePathMatchesGeneratedService(t *testing.T) {
+	assert.Equal(t, "/"+nbproto.DaemonService_ServiceDesc.ServiceName+"/", servicePath)
+}
+
 // A key without the service prefix can never match.
 func TestMethodPolicyKeysAreFullMethodNames(t *testing.T) {
 	for method := range methodPolicies {

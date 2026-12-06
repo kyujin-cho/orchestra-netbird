@@ -67,7 +67,7 @@ func assertAllDaemonGatewayRoutesRegistered(t *testing.T, mux http.Handler) {
 func assertGatewayRouteRegistered(t *testing.T, mux http.Handler, methodName string) {
 	t.Helper()
 
-	path := "/daemon.DaemonService/" + methodName
+	path := "/netbird.daemon.DaemonService/" + methodName
 	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader("{}"))
 	req.Header.Set("Content-Type", "application/json")
 	res := httptest.NewRecorder()

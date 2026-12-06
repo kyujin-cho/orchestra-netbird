@@ -52,8 +52,8 @@ func gatewayMetadata(t *testing.T, req *http.Request, ctx context.Context) metad
 	t.Helper()
 	mux := runtime.NewServeMux(runtime.WithIncomingHeaderMatcher(jsonIncomingHeaderMatcher))
 	annotated, err := runtime.AnnotateContext(ctx, mux, req,
-		"/daemon.DaemonService/SetConfig",
-		runtime.WithHTTPPathPattern("/daemon.DaemonService/SetConfig"))
+		"/netbird.daemon.DaemonService/SetConfig",
+		runtime.WithHTTPPathPattern("/netbird.daemon.DaemonService/SetConfig"))
 	if err != nil {
 		t.Fatalf("annotate: %v", err)
 	}
@@ -77,7 +77,7 @@ func clientCtx(id ipcauth.Identity, known bool) context.Context {
 // the interceptor overwriting the reserved keys, this request would authorize as
 // uid 0.
 func TestJSONGateway_ForgedIdentityHeaderIsDropped(t *testing.T) {
-	req, err := http.NewRequest(http.MethodPost, "http://localhost/daemon.DaemonService/SetConfig", nil)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost/netbird.daemon.DaemonService/SetConfig", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestJSONGateway_ForgedIdentityHeaderIsDropped(t *testing.T) {
 // runtime/context.go. That is why the identity is stamped by an interceptor
 // instead. This is the case that previously reached the gate as the daemon itself.
 func TestJSONGateway_HeaderlessRequestIsStillMarkedForwarded(t *testing.T) {
-	req, err := http.NewRequest(http.MethodPost, "http://localhost/daemon.DaemonService/SetConfig", nil)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost/netbird.daemon.DaemonService/SetConfig", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,8 +121,8 @@ func TestJSONGateway_HeaderlessRequestIsStillMarkedForwarded(t *testing.T) {
 	// test would still pass below while no longer covering what it was written for.
 	mux := runtime.NewServeMux(runtime.WithIncomingHeaderMatcher(jsonIncomingHeaderMatcher))
 	annotated, err := runtime.AnnotateContext(ctx, mux, req,
-		"/daemon.DaemonService/SetConfig",
-		runtime.WithHTTPPathPattern("/daemon.DaemonService/SetConfig"))
+		"/netbird.daemon.DaemonService/SetConfig",
+		runtime.WithHTTPPathPattern("/netbird.daemon.DaemonService/SetConfig"))
 	if err != nil {
 		t.Fatalf("annotate: %v", err)
 	}
@@ -147,7 +147,7 @@ func TestJSONGateway_HeaderlessRequestIsStillMarkedForwarded(t *testing.T) {
 // privileged operations refuse, rather than falling back to the gateway's own
 // identity.
 func TestJSONGateway_UnreadableClientIdentityIsUnidentified(t *testing.T) {
-	req, err := http.NewRequest(http.MethodPost, "http://localhost/daemon.DaemonService/SetConfig", nil)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost/netbird.daemon.DaemonService/SetConfig", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func TestJSONGateway_UnreadableClientIdentityIsUnidentified(t *testing.T) {
 // A request that never passed through jsonConnContext (no stashed identity) must
 // also come out unidentified rather than as the daemon.
 func TestJSONGateway_MissingConnContextIsUnidentified(t *testing.T) {
-	req, err := http.NewRequest(http.MethodPost, "http://localhost/daemon.DaemonService/SetConfig", nil)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost/netbird.daemon.DaemonService/SetConfig", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,8 +187,8 @@ func TestJSONGateway_IdentityComesFromTheSocket(t *testing.T) {
 	srv := &http.Server{
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx, err := runtime.AnnotateContext(r.Context(), mux, r,
-				"/daemon.DaemonService/SetConfig",
-				runtime.WithHTTPPathPattern("/daemon.DaemonService/SetConfig"))
+				"/netbird.daemon.DaemonService/SetConfig",
+				runtime.WithHTTPPathPattern("/netbird.daemon.DaemonService/SetConfig"))
 			if err != nil {
 				t.Errorf("annotate: %v", err)
 				return
@@ -228,7 +228,7 @@ func TestJSONGateway_IdentityComesFromTheSocket(t *testing.T) {
 	})
 
 	// Forge the identity headers on the wire as well.
-	request := "POST /daemon.DaemonService/SetConfig HTTP/1.1\r\n" +
+	request := "POST /netbird.daemon.DaemonService/SetConfig HTTP/1.1\r\n" +
 		"Host: localhost\r\n" +
 		"Grpc-Metadata-X-Netbird-Fwd: 1\r\n" +
 		"Grpc-Metadata-X-Netbird-Fwd-Uid: 0\r\n" +
