@@ -5,10 +5,10 @@ import (
 	"net"
 
 	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
 	"github.com/miekg/dns"
 
 	"github.com/netbirdio/netbird/client/iface/wgbackend"
+	"github.com/netbirdio/netbird/util/packet/layers"
 )
 
 type responseWriter struct {

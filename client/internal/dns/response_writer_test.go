@@ -6,10 +6,10 @@ import (
 
 	"go.uber.org/mock/gomock"
 	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
 	"github.com/miekg/dns"
 
 	"github.com/netbirdio/netbird/client/iface/mocks"
+	"github.com/netbirdio/netbird/util/packet/layers"
 )
 
 func TestResponseWriterLocalAddr(t *testing.T) {
@@ -81,7 +81,7 @@ func TestResponseWriterLocalAddr(t *testing.T) {
 		},
 		packet: gopacket.NewPacket(
 			buffer.Bytes(),
-			layers.LayerTypeIPv4,
+			layers.IPv4Decoder,
 			gopacket.Default,
 		),
 		device: device,

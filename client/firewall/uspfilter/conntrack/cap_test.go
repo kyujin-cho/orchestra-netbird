@@ -5,8 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/gopacket/layers"
 	"github.com/stretchr/testify/require"
+
+	"github.com/netbirdio/netbird/util/packet/layers"
 )
 
 // The cap tests pin each flow's lastSeen to a distinct, increasing value

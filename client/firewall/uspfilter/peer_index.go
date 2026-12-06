@@ -5,9 +5,9 @@ import (
 	"slices"
 
 	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
 
 	firewall "github.com/netbirdio/netbird/client/firewall/manager"
+	"github.com/netbirdio/netbird/util/packet/layers"
 )
 
 // peerRuleIndex is the source-side dispatcher consulted on the packet

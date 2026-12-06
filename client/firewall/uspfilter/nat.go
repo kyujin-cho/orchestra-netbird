@@ -8,10 +8,10 @@ import (
 	"slices"
 
 	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
 
 	firewall "github.com/netbirdio/netbird/client/firewall/manager"
 	nblog "github.com/netbirdio/netbird/client/firewall/uspfilter/log"
+	"github.com/netbirdio/netbird/util/packet/layers"
 )
 
 var (
