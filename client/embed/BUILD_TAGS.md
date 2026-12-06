@@ -1,4 +1,4 @@
-# Footprint build tags and version stamp for `client/embed`
+# Footprint build tags, version stamp and network changes for `client/embed`
 
 These opt-in build tags drop client features that an embedded client, such as
 one running inside an iOS Network Extension, does not need. They follow
@@ -123,3 +123,49 @@ go test -ldflags "-X github.com/netbirdio/netbird/version.version=0.84.1-orchest
 ```
 
 Run the same tests on the iOS simulator to cover the OS fields.
+
+## Network changes
+
+In netstack mode, which `client/embed` uses unless `Options.NoUserspace` is set,
+the engine runs no network monitor, and on iOS and Android the monitor is a stub
+anyway. Without help, a Wi-Fi/cellular handoff or a wake from sleep is only
+noticed when the old management, signal and relay connections time out, which
+takes tens of seconds. The embedder reports network changes instead, through
+the same handling NetBird's iOS and Android SDKs use:
+
+| Call | When | Effect |
+|---|---|---|
+| `SetNetworkAvailable(false)` | The OS has no usable network (path unsatisfied, airplane mode). | Closes the management, signal and relay connections and parks every reconnect loop (connect loop, management and signal streams, relay, peer guards) until the network is back. |
+| `SetNetworkAvailable(true)` | A usable network is back (path satisfied). | The parked loops retry at once with a fresh backoff. |
+| `NotifyNetworkChange()` | The default interface changed, or the device woke. | Marks the management, signal and relay connections stale and closes them after a 500 ms settle delay, so they redial over the new network at once. The engine and peer tunnels stay up. |
+
+Both methods return at once and are safe for concurrent use, before `Start`,
+while `Start` runs and after `Stop`. The availability belongs to the `Client`
+and carries over to the next `Start`; a `Start` begun while the network is
+reported unavailable waits for it, or for its context to expire. Every `Client`
+starts out available.
+
+sing-box drives them from its default interface monitor (`NWPathMonitor` on
+Apple platforms), in the endpoint's `InterfaceUpdated`:
+
+```go
+if networkManager.DefaultNetworkInterface() == nil {
+	client.SetNetworkAvailable(false)
+} else {
+	client.SetNetworkAvailable(true)
+	client.NotifyNetworkChange()
+}
+```
+
+Don't call `NotifyNetworkChange` on updates that keep the same default
+interface: each call cuts and redials the control plane connections.
+
+With `Options.NoUserspace` the handling is wired up only where the NetBird
+daemon would wire it up (its own network monitor runs, with advanced routing),
+and the reports have no effect elsewhere.
+
+`client/embed/netevents_test.go` runs a client against in-process management,
+signal and relay servers and checks from the server side that
+`NotifyNetworkChange` and `SetNetworkAvailable(false)` cut the client's
+connections, that management and signal are not redialed while offline, and
+that all three reconnect within seconds. It runs on the iOS simulator too.
