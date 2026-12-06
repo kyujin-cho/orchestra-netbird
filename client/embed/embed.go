@@ -22,6 +22,7 @@ import (
 	"github.com/netbirdio/netbird/client/internal/peer"
 	"github.com/netbirdio/netbird/client/internal/profilemanager"
 	"github.com/netbirdio/netbird/client/mdm"
+	"github.com/netbirdio/netbird/client/netevents"
 	nbssh "github.com/netbirdio/netbird/client/ssh"
 	"github.com/netbirdio/netbird/client/system"
 	"github.com/netbirdio/netbird/shared/management/domain"
@@ -55,6 +56,11 @@ type Client struct {
 	jwtToken   string
 	connect    *internal.ConnectClient
 	recorder   *peer.Status
+	// netEvents carries the embedder's network availability and change
+	// reports into the connect loop and the management, signal and relay
+	// clients. It belongs to the Client, not to one Start, so availability
+	// survives restarts and the report methods never wait on mu.
+	netEvents *netevents.Manager
 	// running mirrors connect for the accessors that must not wait on mu,
 	// which Start holds until the engine is up (see accessors.go).
 	running atomic.Pointer[internal.ConnectClient]
@@ -287,6 +293,7 @@ func New(opts Options) (*Client, error) {
 		wgbackend.SetMaxBatchSizeOverride(*opts.Performance.MaxBatchSize)
 	}
 
+	recorder := peer.NewRecorder(config.ManagementURL.String())
 	return &Client{
 		deviceName: opts.DeviceName,
 		osName:     opts.OSName,
@@ -294,7 +301,8 @@ func New(opts Options) (*Client, error) {
 		setupKey:   opts.SetupKey,
 		jwtToken:   opts.JWTToken,
 		config:     config,
-		recorder:   peer.NewRecorder(config.ManagementURL.String()),
+		recorder:   recorder,
+		netEvents:  netevents.NewManager(recorder),
 		// Without a path the default would be the installed client's state
 		// file, which this client must neither read nor overwrite.
 		inMemoryState: opts.StatePath == "" && !opts.NoUserspace,
@@ -335,7 +343,16 @@ func (c *Client) Start(startCtx context.Context) error {
 		return fmt.Errorf("login: %w", err)
 	}
 	c.setLoginRequired(false)
-	var connectOpts []internal.ConnectClientOption
+	// In netstack mode the engine starts no network monitor, so the
+	// embedder's reports (SetNetworkAvailable, NotifyNetworkChange) are the
+	// only network events there are: hand the manager over unconditionally,
+	// as the mobile SDKs do. Otherwise (NoUserspace) the engine's own monitor
+	// may run, and the manager is used exactly when the daemon would use it.
+	netEventsOpt := internal.WithNetEventsWhenUsed(c.netEvents)
+	if netstack.IsEnabled() {
+		netEventsOpt = internal.WithNetEvents(c.netEvents)
+	}
+	connectOpts := []internal.ConnectClientOption{netEventsOpt}
 	if c.inMemoryState {
 		connectOpts = append(connectOpts, internal.WithInMemoryState())
 	}

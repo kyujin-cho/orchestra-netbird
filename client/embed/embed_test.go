@@ -114,6 +114,12 @@ func startSignal(t *testing.T) string {
 
 	lis, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
+	return startSignalOn(t, lis)
+}
+
+// startSignalOn starts an in-process signal server serving lis.
+func startSignalOn(t *testing.T, lis net.Listener) string {
+	t.Helper()
 
 	s := grpc.NewServer()
 	srv, err := sig.NewServer(context.Background(), otel.Meter(""))
@@ -161,11 +167,21 @@ func startManagement(t *testing.T, signalAddr string) string {
 func startManagementWithManager(t *testing.T, signalAddr string) (string, *mgmt.DefaultAccountManager) {
 	t.Helper()
 
+	lis, err := net.Listen("tcp", "localhost:0")
+	require.NoError(t, err)
+	return startManagementOn(t, lis, signalAddr, "127.0.0.1:1234")
+}
+
+// startManagementOn starts an in-process management server serving lis that
+// hands out signalAddr and relayAddr to its peers.
+func startManagementOn(t *testing.T, lis net.Listener, signalAddr, relayAddr string) (string, *mgmt.DefaultAccountManager) {
+	t.Helper()
+
 	cfg := &config.Config{
 		Stuns:      []*config.Host{},
 		TURNConfig: &config.TURNConfig{},
 		Relay: &config.Relay{
-			Addresses:      []string{"127.0.0.1:1234"},
+			Addresses:      []string{relayAddr},
 			CredentialsTTL: util.Duration{Duration: time.Hour},
 			Secret:         "222222222222222222",
 		},
@@ -176,9 +192,6 @@ func startManagementWithManager(t *testing.T, signalAddr string) (string, *mgmt.
 		Datadir:    t.TempDir(),
 		HttpConfig: nil,
 	}
-
-	lis, err := net.Listen("tcp", "localhost:0")
-	require.NoError(t, err)
 
 	s := grpc.NewServer()
 

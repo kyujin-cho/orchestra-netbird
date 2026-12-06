@@ -431,6 +431,9 @@ func redialDisabledByEnv() bool {
 // not disabled. Otherwise it returns nil, so the relay, management and Signal
 // clients keep the reconnect behavior they have without OS network events,
 // and NB_DISABLE_NETWORK_CHANGE_REDIAL restores the old client as a whole.
+// It applies only to WithNetEventsWhenUsed: event sources that need no
+// network monitor (the mobile SDKs, client/embed in netstack mode) inject
+// their manager with WithNetEvents, which bypasses it.
 func NetEventsFor(config *profilemanager.Config, events *netevents.Manager) *netevents.Manager {
 	monitor := config.NetworkMonitor != nil && *config.NetworkMonitor && !nbnetstack.IsEnabled()
 	if !monitor || !nbnet.AdvancedRouting() || redialDisabledByEnv() {
