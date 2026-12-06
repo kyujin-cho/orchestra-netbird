@@ -1,5 +1,10 @@
 // Package embed provides a way to embed the NetBird client directly
 // into Go programs without requiring a separate NetBird client installation.
+//
+// Opt-in nb_omit_* build tags leave out features an embedded client may not
+// need (server-side ACME, VNC and SSH servers, packet capture, metrics, TPM,
+// the netstack SOCKS5 proxy and Rosenpass). See BUILD_TAGS.md in this
+// directory.
 package embed
 
 // Basic Usage:

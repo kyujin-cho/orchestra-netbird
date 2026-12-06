@@ -1,4 +1,4 @@
-//go:build windows
+//go:build windows && !nb_omit_vnc
 
 package internal
 

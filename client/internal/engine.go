@@ -79,7 +79,6 @@ import (
 	signal "github.com/netbirdio/netbird/shared/signal/client"
 	sProto "github.com/netbirdio/netbird/shared/signal/proto"
 	"github.com/netbirdio/netbird/util"
-	"github.com/netbirdio/netbird/util/capture"
 	"github.com/netbirdio/netbird/version"
 )
 
@@ -307,7 +306,7 @@ type Engine struct {
 	portForwardManager *portforward.Manager
 	srWatcher          *guard.SRWatcher
 
-	afpacketCapture *capture.AFPacketCapture
+	afpacketCapture *kernelCapture
 
 	// Sync response persistence (protected by syncRespMux).
 	// syncStore is nil unless persistence has been enabled; its presence is
@@ -2817,14 +2816,9 @@ func (e *Engine) SetCapture(pc device.PacketCapture) error {
 	if pc == nil {
 		return nil
 	}
-	sess, ok := pc.(*capture.Session)
-	if !ok {
-		return errors.New("filtered device not available and AF_PACKET requires *capture.Session")
-	}
-
-	afc := capture.NewAFPacketCapture(intf.Name(), sess)
-	if err := afc.Start(); err != nil { //nolint:staticcheck // always errors on non-Linux builds
-		return fmt.Errorf("start AF_PACKET capture on %s: %w", intf.Name(), err)
+	afc, err := startKernelCapture(intf.Name(), pc)
+	if err != nil {
+		return err
 	}
 	e.afpacketCapture = afc
 	return nil

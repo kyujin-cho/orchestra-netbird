@@ -1,4 +1,4 @@
-//go:build linux && !android
+//go:build linux && !android && !nb_omit_vnc
 
 package internal
 

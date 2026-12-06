@@ -1,4 +1,4 @@
-//go:build freebsd
+//go:build freebsd && !nb_omit_vnc
 
 package internal
 

@@ -1,3 +1,5 @@
+//go:build !nb_omit_rosenpass
+
 package rosenpass
 
 import (
