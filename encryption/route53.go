@@ -1,4 +1,4 @@
-//go:build !js
+//go:build !js && !nb_omit_acme
 
 package encryption
 
