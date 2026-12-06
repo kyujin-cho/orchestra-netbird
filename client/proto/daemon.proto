@@ -6,7 +6,7 @@ import "google/protobuf/duration.proto";
 
 option go_package = "/proto";
 
-package daemon;
+package netbird.daemon;
 
 message EmptyRequest {}
 
