@@ -2290,9 +2290,12 @@ func (e *Engine) wgInterfaceCreate() (err error) {
 	case "android":
 		err = e.wgInterface.CreateOnAndroid(e.routeManager.CurrentRouteRange(), e.dnsServer.DnsIP().String(), e.dnsServer.SearchDomains())
 	case "ios":
-		e.mobileDep.NetworkChangeListener.SetInterfaceIP(e.config.WgAddr.String())
-		if e.config.WgAddr.HasIPv6() {
-			e.mobileDep.NetworkChangeListener.SetInterfaceIPv6(e.config.WgAddr.IPv6String())
+		// client/embed runs without a mobile NetworkChangeListener.
+		if e.mobileDep.NetworkChangeListener != nil {
+			e.mobileDep.NetworkChangeListener.SetInterfaceIP(e.config.WgAddr.String())
+			if e.config.WgAddr.HasIPv6() {
+				e.mobileDep.NetworkChangeListener.SetInterfaceIPv6(e.config.WgAddr.IPv6String())
+			}
 		}
 		err = e.wgInterface.Create()
 	default:
