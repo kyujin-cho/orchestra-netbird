@@ -19,6 +19,12 @@
 // SelectExitNode and DeselectAllExitNodes control route and exit-node
 // selection; without DeselectAllExitNodes, an exit node management marks for
 // auto-apply is used.
+//
+// In netstack mode NetBird watches no network interfaces itself. Embedders
+// report network changes with SetNetworkAvailable (path satisfied or not) and
+// NotifyNetworkChange (new default interface, wake), so the management, signal
+// and relay connections redial at once instead of waiting out their timeouts;
+// see the "Network changes" section of BUILD_TAGS.md.
 package embed
 
 // Basic Usage:
