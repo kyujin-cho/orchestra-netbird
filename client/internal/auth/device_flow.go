@@ -23,6 +23,10 @@ const (
 	HostedGrantType = "urn:ietf:params:oauth:grant-type:device_code"
 )
 
+// defaultDevicePollInterval is the RFC 8628 polling interval used when the
+// IdP's device authorization response carries none.
+const defaultDevicePollInterval = 5 * time.Second
+
 var _ OAuthFlow = &DeviceAuthorizationFlow{}
 
 // DeviceAuthProviderConfig has all attributes needed to initiate a device authorization flow
@@ -256,6 +260,11 @@ func (d *DeviceAuthorizationFlow) WaitToken(ctx context.Context, info AuthFlowIn
 	defer cancel()
 
 	interval := time.Duration(info.Interval) * time.Second
+	if interval <= 0 {
+		// RFC 8628 section 3.2: without an interval the client must wait 5s
+		// between polls. A zero interval would also panic NewTicker.
+		interval = defaultDevicePollInterval
+	}
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 

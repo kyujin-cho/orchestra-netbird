@@ -92,6 +92,7 @@ type PKCEAuthorizationFlow struct {
 	codeVerifier       string
 	oAuthConfig        *oauth2.Config
 	forceAccountPrompt bool
+	loopbackOnly       bool
 }
 
 // NewPKCEAuthorizationFlow returns new PKCE authorization code flow.
@@ -203,44 +204,119 @@ func (p *PKCEAuthorizationFlow) ForceAccountPrompt() {
 // Once the token is received, it is converted to TokenInfo and validated before returning.
 // The method creates a timeout context internally based on info.ExpiresIn.
 func (p *PKCEAuthorizationFlow) WaitToken(ctx context.Context, info AuthFlowInfo) (TokenInfo, error) {
+	wait, err := p.ListenCallback(ctx, info)
+	if err != nil {
+		return TokenInfo{}, err
+	}
+	return wait()
+}
+
+// SetLoopbackOnly makes the callback server listen on the loopback addresses
+// (127.0.0.1, and ::1 where available) instead of on every interface.
+// Embedders on devices that join untrusted networks, such as phones, set it so
+// nothing off the device can reach the listener and fail the login with a
+// bogus callback. The redirect URL must then name a loopback host (localhost,
+// 127.0.0.1 or [::1]). Call it before ListenCallback or WaitToken.
+func (p *PKCEAuthorizationFlow) SetLoopbackOnly() {
+	p.loopbackOnly = true
+}
+
+// ListenCallback binds the callback server before it returns, so a redirect
+// that arrives right after cannot find the port closed, and returns a function
+// that waits for the authorization callback and then shuts the server down.
+// The wait function must be called exactly once. It returns when the callback
+// arrives, when ctx is done, or info.ExpiresIn after ListenCallback returned.
+func (p *PKCEAuthorizationFlow) ListenCallback(ctx context.Context, info AuthFlowInfo) (func() (TokenInfo, error), error) {
+	parsedURL, err := url.Parse(p.oAuthConfig.RedirectURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse redirect URL: %v", err)
+	}
+
+	listeners, err := p.callbackListeners(parsedURL.Port())
+	if err != nil {
+		return nil, err
+	}
+
 	// Create timeout context based on flow expiration
 	timeout := time.Duration(info.ExpiresIn) * time.Second
 	waitCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
 
 	log.Infof("pkce flow: waiting for authorization callback on %s, timeout %s", p.oAuthConfig.RedirectURL, timeout)
 
 	tokenChan := make(chan *oauth2.Token, 1)
 	errChan := make(chan error, 1)
 
-	parsedURL, err := url.Parse(p.oAuthConfig.RedirectURL)
-	if err != nil {
-		return TokenInfo{}, fmt.Errorf("failed to parse redirect URL: %v", err)
+	server := &http.Server{Handler: p.callbackHandler(tokenChan, errChan)}
+	for _, l := range listeners {
+		go serveCallback(server, l, errChan)
 	}
 
-	server := &http.Server{Addr: callbackListenAddr(parsedURL.Port())}
-	defer func() {
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	wait := func() (TokenInfo, error) {
 		defer cancel()
+		defer func() {
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
 
-		if err := server.Shutdown(shutdownCtx); err != nil {
-			log.Errorf("failed to close the server: %v", err)
+			if err := server.Shutdown(shutdownCtx); err != nil {
+				log.Errorf("failed to close the server: %v", err)
+			}
+			// Serve closes its listener, but only once it has started.
+			for _, l := range listeners {
+				_ = l.Close()
+			}
+		}()
+
+		select {
+		case <-waitCtx.Done():
+			return TokenInfo{}, waitCtx.Err()
+		case token := <-tokenChan:
+			return p.parseOAuthToken(token)
+		case err := <-errChan:
+			return TokenInfo{}, err
 		}
-	}()
+	}
+	return wait, nil
+}
 
-	go p.startServer(server, tokenChan, errChan)
+// callbackListeners binds the callback port on every interface, or only on
+// the loopback addresses after SetLoopbackOnly. ::1 is best effort: a host
+// without IPv6 loopback still gets the 127.0.0.1 listener.
+func (p *PKCEAuthorizationFlow) callbackListeners(port string) ([]net.Listener, error) {
+	if !p.loopbackOnly {
+		l, err := net.Listen("tcp", callbackListenAddr(port))
+		if err != nil {
+			return nil, err
+		}
+		return []net.Listener{l}, nil
+	}
 
-	select {
-	case <-waitCtx.Done():
-		return TokenInfo{}, waitCtx.Err()
-	case token := <-tokenChan:
-		return p.parseOAuthToken(token)
-	case err := <-errChan:
-		return TokenInfo{}, err
+	l4, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", port))
+	if err != nil {
+		return nil, err
+	}
+	listeners := []net.Listener{l4}
+	if l6, err := net.Listen("tcp", net.JoinHostPort("::1", port)); err != nil {
+		log.Debugf("pkce flow: no IPv6 loopback callback listener: %v", err)
+	} else {
+		listeners = append(listeners, l6)
+	}
+	return listeners, nil
+}
+
+func serveCallback(server *http.Server, l net.Listener, errChan chan<- error) {
+	if err := server.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		select {
+		case errChan <- err:
+		default:
+		}
 	}
 }
 
-func (p *PKCEAuthorizationFlow) startServer(server *http.Server, tokenChan chan<- *oauth2.Token, errChan chan<- error) {
+// callbackHandler handles the IdP redirect. Results are delivered without
+// blocking: the first one decides the flow, and a later request (a browser
+// retry, a favicon fetch) must not park its handler goroutine on a full
+// channel, which would outlive the server.
+func (p *PKCEAuthorizationFlow) callbackHandler(tokenChan chan<- *oauth2.Token, errChan chan<- error) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, req *http.Request) {
 		log.Infof("pkce flow: received authorization callback from IdP")
@@ -259,18 +335,20 @@ func (p *PKCEAuthorizationFlow) startServer(server *http.Server, tokenChan chan<
 		token, err := p.handleRequest(req)
 		if err != nil {
 			renderPKCEFlowTmpl(w, err)
-			errChan <- fmt.Errorf("PKCE authorization flow failed: %v", err)
+			select {
+			case errChan <- fmt.Errorf("PKCE authorization flow failed: %v", err):
+			default:
+			}
 			return
 		}
 
 		renderPKCEFlowTmpl(w, nil)
-		tokenChan <- token
+		select {
+		case tokenChan <- token:
+		default:
+		}
 	})
-
-	server.Handler = mux
-	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		errChan <- err
-	}
+	return mux
 }
 
 func (p *PKCEAuthorizationFlow) handleRequest(req *http.Request) (*oauth2.Token, error) {
