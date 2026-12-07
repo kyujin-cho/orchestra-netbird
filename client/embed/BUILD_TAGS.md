@@ -1,4 +1,4 @@
-# Footprint build tags, version stamp and network changes for `client/embed`
+# Footprint build tags, version stamp, network changes and SSO login for `client/embed`
 
 These opt-in build tags drop client features that an embedded client, such as
 one running inside an iOS Network Extension, does not need. They follow
@@ -220,3 +220,72 @@ signal and relay servers and checks from the server side that
 `NotifyNetworkChange` and `SetNetworkAvailable(false)` cut the client's
 connections, that management and signal are not redialed while offline, and
 that all three reconnect within seconds. It runs on the iOS simulator too.
+
+## SSO login
+
+`LoginFlow` runs NetBird's interactive SSO login and yields the JWT that
+`Options.JWTToken` and `Client.ExtendAuthSession` take. It does not register the
+peer; whoever holds the token does. It wraps `client/internal/auth`, which embed
+already links, so it adds nothing to the build and works with every `nb_omit_*`
+tag.
+
+`NewLoginFlow` asks management for its SSO configuration
+(`GetPKCEAuthorizationFlow`, `GetDeviceAuthorizationFlow`) and picks a flow:
+
+| `Kind()` | Chosen when | `LoginInfo` |
+|---|---|---|
+| `pkce` | Management offers PKCE, one of its redirect ports is free, and `PreferDeviceFlow` is not set. | `URL` is the IdP authorize URL. The IdP redirects to `http://localhost:<port>/`, which a listener in this process answers. |
+| `device` | `PreferDeviceFlow` is set, or PKCE is not configured or none of its redirect ports is free. | `URL` is the verification URI, with the code filled in where the IdP supports it. `UserCode` is the code to confirm. |
+
+Management decides the token kind (ID or access token) and the audience, and
+`Wait` returns whichever it asks for. The PKCE redirect listener binds
+127.0.0.1 and ::1 only (NetBird's daemon binds every interface), so nothing off
+the device can reach it, and it is listening before `Start` returns. Tokens are
+never logged.
+
+Usage, in the app that shows the browser:
+
+```go
+flow, err := embed.NewLoginFlow(ctx, embed.LoginOptions{
+	ManagementURL: mgmURL,
+	LoginHint:     lastEmail,    // optional
+	SessionExtend: reauth,       // renewing an existing peer's session
+})
+if err != nil { ... }            // no SSO configured: use a setup key
+defer flow.Close()
+info, err := flow.Start(ctx)     // show info.URL (and info.UserCode for "device")
+jwt, err := flow.Wait(ctx)       // blocks until the user has signed in
+```
+
+`Close` (or cancelling `Wait`'s context) ends the flow, closes the listener and
+stops polling. A flow runs once; start a new one to retry.
+
+### On iOS
+
+Run the login in the containing app, not in the Network Extension: it needs a
+browser and the user, and the extension has a 50 MiB memory limit.
+
+1. Call `NewLoginFlow` and `Start` from the foreground app.
+2. PKCE: open `LoginInfo.URL` in an `ASWebAuthenticationSession`. The IdP
+   redirects to `http://localhost:<port>/`, and the Go listener in the same app
+   process receives it while the app is in the foreground. The session never
+   sees a callback URL scheme, so when `Wait` returns, cancel the session to
+   dismiss the sheet. If the user closes the sheet first, call `Close`.
+3. Device flow: show `LoginInfo.UserCode` and open `LoginInfo.URL` (or let the
+   user open it on another device). The flow polls the IdP until the user
+   approves or `LoginInfo.ExpiresAt` passes.
+4. Hand the token to the extension, in sing-box with
+   `CommandClient.NetBirdSubmitJWT(tag, jwt)`, which calls `ExtendAuthSession`
+   or restarts the client with `Options.JWTToken`. Don't store the token: it is
+   single-use, and only the WireGuard key in the profile config persists.
+
+The IdP client must accept `http://localhost:<port>/` as a redirect URI for
+PKCE, or management must offer the device flow. Which one an IdP allows is a
+deployment question; `LoginFlow` supports both and falls back to the device flow
+on its own.
+
+`client/embed/login_test.go` runs both flows end to end against a fake OIDC
+provider and in-process management, checks that `PreferDeviceFlow`, the
+fallback, `Close` and cancellation behave and leave no goroutines or listeners
+behind, and registers a peer with the resulting token. It runs on the iOS
+simulator too.
