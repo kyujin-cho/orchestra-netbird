@@ -25,6 +25,12 @@
 // NotifyNetworkChange (new default interface, wake), so the management, signal
 // and relay connections redial at once instead of waiting out their timeouts;
 // see the "Network changes" section of BUILD_TAGS.md.
+//
+// LoginFlow runs NetBird's SSO login (PKCE with a loopback redirect, or the
+// device authorization flow, as management configures) and returns the JWT
+// for Options.JWTToken or Client.ExtendAuthSession. On iOS it runs in the
+// containing app, not the Network Extension; see the "SSO login" section of
+// BUILD_TAGS.md.
 package embed
 
 // Basic Usage:

@@ -22,6 +22,7 @@ import (
 	nbgrpc "github.com/netbirdio/netbird/management/internals/shared/grpc"
 	mgmt "github.com/netbirdio/netbird/management/server"
 	"github.com/netbirdio/netbird/management/server/activity"
+	mgmtauth "github.com/netbirdio/netbird/management/server/auth"
 	nbcache "github.com/netbirdio/netbird/management/server/cache"
 	"github.com/netbirdio/netbird/management/server/groups"
 	"github.com/netbirdio/netbird/management/server/integrations/integrated_validator/validator"
@@ -176,6 +177,32 @@ func startManagementWithManager(t *testing.T, signalAddr string) (string, *mgmt.
 // hands out signalAddr and relayAddr to its peers.
 func startManagementOn(t *testing.T, lis net.Listener, signalAddr, relayAddr string) (string, *mgmt.DefaultAccountManager) {
 	t.Helper()
+	return startManagementWithOptions(t, lis, signalAddr, relayAddr, managementOptions{})
+}
+
+// managementOptions adjusts the in-process management server.
+type managementOptions struct {
+	// configure edits the server config before the server is built, e.g. to
+	// add PKCE or device authorization flow settings.
+	configure func(cfg *config.Config)
+	// authManager builds the JWT validator; without it the server rejects
+	// every JWT login.
+	authManager func(s store.Store) mgmtauth.Manager
+}
+
+// passThroughFlowValidator answers ValidateFlowResponse, which
+// mgmt.MockIntegratedValidator leaves unimplemented, with the flow unchanged.
+type passThroughFlowValidator struct {
+	mgmt.MockIntegratedValidator
+}
+
+func (passThroughFlowValidator) ValidateFlowResponse(_ context.Context, _ string, flow *mgmtProto.PKCEAuthorizationFlow) *mgmtProto.PKCEAuthorizationFlow {
+	return flow
+}
+
+// startManagementWithOptions is startManagementOn with opts applied.
+func startManagementWithOptions(t *testing.T, lis net.Listener, signalAddr, relayAddr string, opts managementOptions) (string, *mgmt.DefaultAccountManager) {
+	t.Helper()
 
 	cfg := &config.Config{
 		Stuns:      []*config.Host{},
@@ -191,6 +218,9 @@ func startManagementOn(t *testing.T, lis net.Listener, signalAddr, relayAddr str
 		},
 		Datadir:    t.TempDir(),
 		HttpConfig: nil,
+	}
+	if opts.configure != nil {
+		opts.configure(cfg)
 	}
 
 	s := grpc.NewServer()
@@ -237,7 +267,12 @@ func startManagementOn(t *testing.T, lis net.Listener, signalAddr, relayAddr str
 	secretsManager, err := nbgrpc.NewTimeBasedAuthSecretsManager(updateManager, cfg.TURNConfig, cfg.Relay, settingsMockManager, groupsManager)
 	require.NoError(t, err)
 
-	mgmtServer, err := nbgrpc.NewServer(cfg, accountManager, settingsMockManager, jobManager, secretsManager, nil, nil, &mgmt.MockIntegratedValidator{}, networkMapController, nil, nil)
+	var authManager mgmtauth.Manager
+	if opts.authManager != nil {
+		authManager = opts.authManager(testStore)
+	}
+
+	mgmtServer, err := nbgrpc.NewServer(cfg, accountManager, settingsMockManager, jobManager, secretsManager, nil, authManager, passThroughFlowValidator{}, networkMapController, nil, nil)
 	require.NoError(t, err)
 	mgmtProto.RegisterManagementServiceServer(s, mgmtServer)
 

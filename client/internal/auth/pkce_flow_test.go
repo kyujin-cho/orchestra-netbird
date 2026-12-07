@@ -4,8 +4,11 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"net/http"
 	"runtime"
+	"strconv"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -270,4 +273,91 @@ func TestIsRedirectURLPortUsed_EphemeralPortHeldByOutboundConn(t *testing.T) {
 
 	assert.True(t, isRedirectURLPortUsed(redirectURL, nil),
 		"port %d held by an outbound connection must be reported as used", heldPort)
+}
+
+// newLoopbackTestFlow returns a loopback-only PKCE flow whose redirect URL
+// points at a free local port.
+func newLoopbackTestFlow(t *testing.T) (*PKCEAuthorizationFlow, string) {
+	t.Helper()
+
+	probe, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	port := strconv.Itoa(probe.Addr().(*net.TCPAddr).Port)
+	require.NoError(t, probe.Close())
+
+	flow, err := NewPKCEAuthorizationFlow(PKCEAuthProviderConfig{
+		ClientID:              "test-client-id",
+		Audience:              "test-audience",
+		TokenEndpoint:         "http://127.0.0.1:1/token",
+		AuthorizationEndpoint: "http://127.0.0.1:1/authorize",
+		Scope:                 "openid",
+		RedirectURLs:          []string{"http://localhost:" + port + "/"},
+	})
+	require.NoError(t, err)
+	flow.SetLoopbackOnly()
+	return flow, port
+}
+
+// nonLoopbackAddr returns an address of this host that is not loopback, or ""
+// when the host has none.
+func nonLoopbackAddr(t *testing.T) string {
+	t.Helper()
+	addrs, err := net.InterfaceAddrs()
+	require.NoError(t, err)
+	for _, a := range addrs {
+		ipNet, ok := a.(*net.IPNet)
+		if !ok || ipNet.IP.IsLoopback() || ipNet.IP.IsLinkLocalUnicast() || ipNet.IP.To4() == nil {
+			continue
+		}
+		return ipNet.IP.String()
+	}
+	return ""
+}
+
+func TestListenCallbackLoopbackOnly(t *testing.T) {
+	flow, port := newLoopbackTestFlow(t)
+	info, err := flow.RequestAuthInfo(context.Background())
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	wait, err := flow.ListenCallback(ctx, info)
+	require.NoError(t, err)
+
+	// Bound before ListenCallback returned: no window in which a fast
+	// redirect finds the port closed.
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", port), time.Second)
+	require.NoError(t, err, "callback must accept on 127.0.0.1 as soon as ListenCallback returns")
+	require.NoError(t, conn.Close())
+
+	if addr := nonLoopbackAddr(t); addr != "" {
+		_, err := net.DialTimeout("tcp", net.JoinHostPort(addr, port), time.Second)
+		require.Error(t, err, "callback must not be reachable on non-loopback address %s", addr)
+	}
+
+	cancel()
+	_, err = wait()
+	require.ErrorIs(t, err, context.Canceled)
+
+	_, err = net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", port), time.Second)
+	require.Error(t, err, "callback listener must be closed once wait returns")
+}
+
+func TestListenCallbackExtraRequestsDoNotBlock(t *testing.T) {
+	flow, port := newLoopbackTestFlow(t)
+	info, err := flow.RequestAuthInfo(context.Background())
+	require.NoError(t, err)
+
+	wait, err := flow.ListenCallback(context.Background(), info)
+	require.NoError(t, err)
+
+	client := &http.Client{Timeout: 5 * time.Second}
+	callback := "http://127.0.0.1:" + port + "/?state=bogus&code=x"
+	for i := 0; i < 3; i++ {
+		resp, err := client.Get(callback)
+		require.NoError(t, err, "callback request %d must be answered, not parked", i)
+		require.NoError(t, resp.Body.Close())
+	}
+
+	_, err = wait()
+	require.ErrorContains(t, err, "Invalid state")
 }
